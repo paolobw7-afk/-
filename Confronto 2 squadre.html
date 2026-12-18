@@ -1,0 +1,2461 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confronto Formazioni in Campo & Panchina — Fantacalcio 2026/27</title>
+<style>
+  :root {
+    --bg: #0b131e;
+    --panel: #131f2e;
+    --panel-border: #23354d;
+    --text: #f0f4f8;
+    --muted: #94a3b8;
+    --team-a: #3b82f6;
+    --team-b: #ef4444;
+    --pitch-dark: #1b5e20;
+    --pitch-light: #226f28;
+    --line: rgba(255, 255, 255, 0.72);
+    --gold: #f59e0b;
+    --emerald: #10b981;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px;
+  }
+
+  .container {
+    max-width: 1480px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* MATCHES BAR */
+  .matches-bar {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .matches-tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .match-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.12s;
+  }
+
+  .match-tab:hover {
+    border-color: #60a5fa;
+    color: #fff;
+  }
+
+  .match-tab.active {
+    background: rgba(59, 130, 246, 0.22);
+    border-color: #60a5fa;
+    color: #fff;
+  }
+
+  .match-close-btn {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 0.9rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+  }
+  .match-close-btn:hover { color: #f87171; }
+
+  .matches-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .match-name-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #334155;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #cbd5e1;
+  }
+
+  .match-title-in {
+    width: 155px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid #475569;
+    color: #fbbf24;
+    font-size: 0.82rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 5px;
+  }
+  .match-title-in:focus { outline: none; border-color: var(--gold); color: #fde047; }
+
+  .giornata-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #334155;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #cbd5e1;
+  }
+
+  .giornata-num-in {
+    width: 54px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid #475569;
+    color: #fde047;
+    font-size: 0.84rem;
+    font-weight: 800;
+    text-align: center;
+    padding: 2px 4px;
+    border-radius: 5px;
+  }
+  .giornata-num-in:focus { outline: none; border-color: var(--gold); }
+
+  .add-match-btn {
+    background: #059669;
+    border: 1px solid #10b981;
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 6px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.12s;
+  }
+  .add-match-btn:hover { background: #10b981; }
+
+  /* SCOREBOARD HEADER */
+  .scoreboard {
+    display: grid;
+    grid-template-columns: 1fr minmax(300px, 370px) 1fr;
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .team-box {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .team-box.a { border-top: 4px solid var(--team-a); }
+  .team-box.b { border-top: 4px solid var(--team-b); }
+
+  .team-top {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .team-name-input {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 8px;
+    flex: 1;
+    min-width: 130px;
+  }
+
+  .team-name-input:focus { outline: none; border-color: #60a5fa; }
+
+  .mod-select {
+    background: #1e293b;
+    border: 1px solid #475569;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.92rem;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  /* EXTRA BONUS LIST WITH REASON */
+  .bonus-section {
+    background: rgba(16, 185, 129, 0.07);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    padding: 8px 11px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .bonus-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .bonus-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #6ee7b7;
+  }
+
+  .bonus-total-badge {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.16);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .bonus-add-row {
+    display: grid;
+    grid-template-columns: 72px 1fr auto;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .bonus-pts-in {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    color: #34d399;
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-align: center;
+    padding: 5px 4px;
+    border-radius: 6px;
+  }
+  .bonus-pts-in::placeholder { color: #6ee7b7; opacity: 0.55; font-weight: 600; }
+  .bonus-pts-in:focus { outline: none; border-color: #10b981; }
+
+  .bonus-reason-in {
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #f8fafc;
+    font-size: 0.8rem;
+    padding: 5px 8px;
+    border-radius: 6px;
+    min-width: 0;
+  }
+  .bonus-reason-in::placeholder { color: #94a3b8; }
+  .bonus-reason-in:focus { outline: none; border-color: #34d399; }
+
+  .add-bonus-btn {
+    background: #059669;
+    border: 1px solid #10b981;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: 0.12s;
+  }
+  .add-bonus-btn:hover { background: #10b981; }
+
+  .quick-presets {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .preset-chip {
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    font-size: 0.69rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: 0.12s;
+  }
+  .preset-chip:hover {
+    border-color: #34d399;
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.15);
+  }
+
+  .bonus-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .bonus-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    color: #e2e8f0;
+    font-size: 0.74rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .bonus-tag.neg { border-color: rgba(248, 113, 113, 0.45); }
+  .bonus-tag strong { color: #34d399; font-weight: 800; }
+  .bonus-tag.neg strong { color: #f87171; }
+
+  .bonus-tag button {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0 2px;
+  }
+  .bonus-tag button:hover { color: #f87171; }
+
+  /* UNUSED BENCH BONUSES BOX */
+  .bench-unused-box {
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.32);
+    border-radius: 10px;
+    padding: 8px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .bench-unused-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .bench-unused-title {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #fbbf24;
+  }
+
+  .bench-unused-badge {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #fcd34d;
+    background: rgba(245, 158, 11, 0.18);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .bench-unused-details {
+    font-size: 0.74rem;
+    color: #fde68a;
+    line-height: 1.35;
+  }
+
+  .bench-unused-empty {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .stats-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,0,0,0.25);
+    padding: 8px 12px;
+    border-radius: 10px;
+  }
+
+  .stat-item { display: flex; flex-direction: column; }
+  .stat-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .stat-val { font-size: 1.12rem; font-weight: 800; }
+  .stat-val.goals-pill { color: #34d399; font-size: 1.35rem; }
+  .team-box.a .stat-val.main { color: #60a5fa; font-size: 1.55rem; }
+  .team-box.b .stat-val.main { color: #f87171; font-size: 1.55rem; }
+
+  /* CENTER VERDICT & GOAL THRESHOLD CONFIG */
+  .verdict-box {
+    background: linear-gradient(145deg, #162336, #0f172a);
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+  }
+
+  .verdict-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: rgba(245, 158, 11, 0.14);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .goals-scoreline {
+    font-size: 1.85rem;
+    font-weight: 900;
+    color: #34d399;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+  }
+
+  .verdict-title {
+    font-size: 1.08rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .verdict-sub {
+    font-size: 0.79rem;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+
+  .goal-config-box {
+    width: 100%;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .goal-config-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .goal-config-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 0.76rem;
+    color: #cbd5e1;
+  }
+
+  .goal-step-in {
+    width: 66px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: #34d399;
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-align: center;
+    padding: 3px 5px;
+    border-radius: 6px;
+  }
+  .goal-step-in:focus { outline: none; border-color: #10b981; }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    margin-top: 2px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #e2e8f0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn:hover { background: #334155; }
+  .btn.danger:hover { background: #7f1d1d; border-color: #ef4444; }
+
+  /* FOOTBALL PITCH */
+  .pitch-wrapper {
+    background: repeating-linear-gradient(
+      90deg,
+      var(--pitch-dark) 0px,
+      var(--pitch-dark) 60px,
+      var(--pitch-light) 60px,
+      var(--pitch-light) 120px
+    );
+    border: 3px solid var(--line);
+    border-radius: 16px;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 660px;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.55);
+    overflow: hidden;
+  }
+
+  .pitch-wrapper::before {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0; left: 50%;
+    width: 3px;
+    background: var(--line);
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .pitch-wrapper::after {
+    content: "";
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 140px; height: 140px;
+    border: 3px solid var(--line);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .half-pitch {
+    position: relative;
+    z-index: 2;
+    padding: 18px 14px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    align-items: center;
+  }
+
+  .half-pitch.left::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 115px; height: 54%;
+    border: 3px solid var(--line);
+    border-left: none;
+    pointer-events: none;
+  }
+
+  .half-pitch.right::before {
+    content: "";
+    position: absolute;
+    right: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 115px; height: 54%;
+    border: 3px solid var(--line);
+    border-right: none;
+    pointer-events: none;
+  }
+
+  .pitch-column {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    height: 100%;
+    gap: 10px;
+  }
+
+  /* BENCH SECTION */
+  .bench-board {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .bench-panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .bench-panel.a { border-left: 4px solid var(--team-a); }
+  .bench-panel.b { border-left: 4px solid var(--team-b); }
+
+  .bench-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .bench-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+
+  .bench-hint {
+    font-size: 0.73rem;
+    color: var(--muted);
+  }
+
+  .bench-add-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 8px 10px;
+    border-radius: 10px;
+  }
+
+  .bench-add-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #cbd5e1;
+  }
+
+  .role-select {
+    background: #1e293b;
+    border: 1px solid #475569;
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding: 5px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .add-bench-btn {
+    background: #2563eb;
+    border: 1px solid #3b82f6;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.12s;
+  }
+  .bench-panel.b .add-bench-btn {
+    background: #dc2626;
+    border-color: #ef4444;
+  }
+  .add-bench-btn:hover { filter: brightness(1.12); }
+
+  .bench-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+  }
+
+  /* PLAYER CARD */
+  .player-card {
+    width: 100%;
+    max-width: 168px;
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(6px);
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    border-radius: 10px;
+    padding: 7px 8px;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+
+  .bench-panel .player-card {
+    max-width: none;
+    background: rgba(11, 19, 30, 0.85);
+    border-style: dashed;
+  }
+
+  .player-card:hover {
+    transform: translateY(-2px);
+    border-color: #fff;
+    z-index: 10;
+  }
+  .player-card.starter-sv {
+    opacity: 0.58;
+    border-style: dashed;
+    border-color: rgba(248, 113, 113, 0.55);
+  }
+  .player-card.sub-in-active {
+    border-color: #34d399 !important;
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.45), 0 6px 14px rgba(0, 0, 0, 0.5);
+  }
+  .sub-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 0.62rem;
+    font-weight: 800;
+    padding: 2px 5px;
+    border-radius: 5px;
+    line-height: 1.15;
+  }
+  .sub-status-out {
+    background: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+  }
+  .sub-status-in {
+    background: rgba(16, 185, 129, 0.18);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+  }
+
+  .player-card.team-a { border-top: 3px solid var(--team-a); }
+  .player-card.team-b { border-top: 3px solid var(--team-b); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .card-header-left {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .card-header-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .role-badge {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .role-P { background: #d97706; }
+  .role-D { background: #16a34a; }
+  .role-C { background: #2563eb; }
+  .role-A { background: #dc2626; }
+
+  .club-tag {
+    font-size: 0.7rem;
+    color: #cbd5e1;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 82px;
+  }
+
+  .bonus-pill {
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    white-space: nowrap;
+  }
+
+  .remove-slot-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #cbd5e1;
+    font-size: 0.75rem;
+    font-weight: 800;
+    line-height: 1;
+    padding: 1px 5px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .remove-slot-btn:hover {
+    background: rgba(239, 68, 68, 0.25);
+    border-color: #ef4444;
+    color: #fca5a5;
+  }
+
+  
+  .player-picker-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  .player-filter-menu {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+    max-height: 175px;
+    overflow-y: auto;
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+    border-radius: 7px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+    z-index: 999;
+    display: none;
+    flex-direction: column;
+  }
+
+  .player-filter-menu.open {
+    display: flex;
+  }
+
+  .player-filter-item {
+    padding: 5px 7px;
+    font-size: 0.72rem;
+    color: #f1f5f9;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    text-align: left;
+    background: transparent;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    width: 100%;
+  }
+
+  .player-filter-item:last-child {
+    border-bottom: none;
+  }
+
+  .player-filter-item:hover,
+  .player-filter-item.active {
+    background: rgba(56, 189, 248, 0.22);
+    color: #fff;
+  }
+
+  .player-filter-name {
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .player-filter-club {
+    font-size: 0.65rem;
+    color: #94a3b8;
+    flex-shrink: 0;
+  }
+
+  .player-filter-empty {
+    padding: 6px 8px;
+    font-size: 0.7rem;
+    color: #94a3b8;
+    font-style: italic;
+  }
+
+  .player-input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 6px;
+    border-radius: 6px;
+  }
+  .player-input::placeholder { color: #94a3b8; font-weight: 400; }
+  .player-input:focus { outline: none; border-color: #38bdf8; background: rgba(255,255,255,0.14); }
+
+  .votes-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+
+  .vote-field {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .vote-field label {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    color: #94a3b8;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  .vote-input {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 3px 2px;
+    border-radius: 5px;
+    -moz-appearance: textfield;
+  }
+  .vote-input::-webkit-outer-spin-button,
+  .vote-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .vote-input:focus { outline: none; border-color: var(--gold); }
+  .vote-input.fv { color: #fde047; background: rgba(234, 179, 8, 0.12); border-color: rgba(234, 179, 8, 0.3); }
+
+  /* RESULTS BY GIORNATA SECTION */
+  .results-section {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .results-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .results-heading {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+
+  .results-filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .filter-select {
+    background: #1e293b;
+    border: 1px solid #475569;
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .giornata-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .giornata-card {
+    background: rgba(11, 19, 30, 0.72);
+    border: 1px solid #263850;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .giornata-card-header {
+    background: rgba(30, 41, 59, 0.75);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid #263850;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--gold);
+  }
+
+  .results-table-wrap {
+    overflow-x: auto;
+  }
+
+  .results-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+
+  .results-table th {
+    text-align: left;
+    padding: 8px 12px;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  }
+
+  .results-table th.num,
+  .results-table td.num {
+    text-align: center;
+  }
+
+  .results-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    vertical-align: middle;
+  }
+
+  .results-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .results-table tr.active-row {
+    background: rgba(59, 130, 246, 0.08);
+  }
+
+  .matchup-teams {
+    font-weight: 700;
+    color: #f8fafc;
+  }
+
+  .team-a-txt { color: #60a5fa; font-weight: 800; }
+  .team-b-txt { color: #f87171; font-weight: 800; }
+
+  .score-goals-pill {
+    display: inline-block;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #34d399;
+    font-weight: 900;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+  }
+
+  .pts-pair {
+    font-weight: 800;
+    color: #fde047;
+    white-space: nowrap;
+  }
+
+  .outcome-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(148, 163, 184, 0.14);
+    color: #e2e8f0;
+    white-space: nowrap;
+  }
+
+  .open-match-btn {
+    background: #1e293b;
+    border: 1px solid #475569;
+    color: #e2e8f0;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .open-match-btn:hover {
+    background: #334155;
+    border-color: #60a5fa;
+  }
+
+  @media (max-width: 1120px) {
+    .scoreboard, .bench-board { grid-template-columns: 1fr; }
+    .pitch-wrapper {
+      grid-template-columns: 1fr;
+      background: repeating-linear-gradient(
+        180deg,
+        var(--pitch-dark) 0px,
+        var(--pitch-dark) 50px,
+        var(--pitch-light) 50px,
+        var(--pitch-light) 100px
+      );
+    }
+    .pitch-wrapper::before {
+      top: 50%; left: 0; right: 0; bottom: auto;
+      width: 100%; height: 3px;
+      transform: translateY(-50%);
+    }
+    .half-pitch {
+      grid-template-columns: 1fr;
+      gap: 14px;
+      padding: 20px 10px;
+    }
+    .half-pitch.left::before, .half-pitch.right::before { display: none; }
+    .pitch-column {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .player-card { max-width: 155px; }
+  }
+
+
+/* Compact single dropdown menu for Giornata -> Match */
+.matches-tabs { display: flex; flex-direction: row; align-items: center; gap: 8px; flex-wrap: wrap; width: auto; }
+.nav-picker-group { display: inline-flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; padding: 5px 10px; border-radius: 8px; }
+.nav-picker-label { font-size: 0.78rem; font-weight: 700; color: #93c5fd; white-space: nowrap; }
+.nav-picker-select { background: #1e293b; border: 1px solid #475569; color: #f8fafc; font-size: 0.82rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; max-width: 280px; }
+.nav-picker-select:focus { outline: none; border-color: #60a5fa; }
+.nav-delete-btn { background: rgba(127, 29, 29, 0.35); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; font-size: 0.78rem; font-weight: 700; padding: 5px 9px; border-radius: 7px; cursor: pointer; }
+.nav-delete-btn:hover { background: rgba(239, 68, 68, 0.45); color: #fff; }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- MATCHES SWITCHER -->
+  <div class="matches-bar">
+    <div class="matches-tabs" id="matches-tabs"></div>
+    <div class="matches-actions">
+      <div class="match-name-control">
+        <span>Match:</span>
+        <input type="text" id="match-title-input" class="match-title-in" value="Partita 1" placeholder="Nome del match..." oninput="saveAndRecalc()">
+      </div>
+      <div class="giornata-control">
+        <span>Giornata:</span>
+        <input type="number" min="1" max="60" id="giornata-input" class="giornata-num-in" value="1" oninput="saveAndRecalc()">
+      </div>
+      <button class="add-match-btn" onclick="addNewMatch()">+ Aggiungi partita</button>
+      <button class="btn" onclick="exportBackupJson()" title="Salva tutte le giornate in un file .json">💾 Esporta</button>
+      <button class="btn" onclick="document.getElementById('import-json-input').click()" title="Carica un file .json salvato in precedenza">📂 Importa</button>
+      <input type="file" id="import-json-input" accept=".json,application/json" style="display:none" onchange="importBackupJson(event)">
+    </div>
+  </div>
+
+  <!-- SCOREBOARD -->
+  <div class="scoreboard">
+    <!-- TEAM A -->
+    <div class="team-box a">
+      <div class="team-top">
+        <input type="text" id="name-a" class="team-name-input" value="Squadra 1" oninput="saveAndRecalc()">
+        <select id="mod-a" class="mod-select" onchange="changeModule('a')">
+          <option value="5-4-1">Modulo 5-4-1</option>
+          <option value="4-5-1">Modulo 4-5-1</option>
+          <option value="5-3-2">Modulo 5-3-2</option>
+          <option value="4-4-2">Modulo 4-4-2</option>
+          <option value="3-5-2">Modulo 3-5-2</option>
+          <option value="4-3-3" selected>Modulo 4-3-3</option>
+          <option value="3-4-3">Modulo 3-4-3</option>
+        </select>
+      </div>
+
+      <!-- BONUS EXTRA SQUADRA A -->
+      <div class="bonus-section">
+        <div class="bonus-header">
+          <span class="bonus-title">➕ Punti Bonus / Malus Extra</span>
+          <span class="bonus-total-badge" id="bonus-sum-a">Tot. Extra: 0.00</span>
+        </div>
+        <div class="bonus-add-row">
+          <input type="number" step="0.5" id="bonus-pts-a" class="bonus-pts-in" placeholder="+1" onkeydown="if(event.key==='Enter') addBonusItem('a')">
+          <input type="text" id="bonus-reason-a" class="bonus-reason-in" placeholder="Motivo (es. Fattore capitano, Mod. difesa...)" onkeydown="if(event.key==='Enter') addBonusItem('a')">
+          <button class="add-bonus-btn" onclick="addBonusItem('a')">Aggiungi</button>
+        </div>
+        <div class="quick-presets">
+          <button class="preset-chip" onclick="quickAddBonus('a', 1, 'Fattore capitano')">+1 Fattore capitano</button>
+          <button class="preset-chip" onclick="quickAddBonus('a', 0.5, 'Modificatore difesa')">+0.5 Mod. difesa</button>
+          <button class="preset-chip" onclick="quickAddBonus('a', 1, 'Modificatore difesa')">+1 Mod. difesa</button>
+          <button class="preset-chip" onclick="quickAddBonus('a', 3, 'Modificatore difesa')">+3 Mod. difesa</button>
+          <button class="preset-chip" onclick="quickAddBonus('a', 1, 'Fattore campo')">+1 Fattore campo</button>
+        </div>
+        <div class="bonus-tags" id="bonus-list-a"></div>
+      </div>
+
+      <!-- BONUS NON SFRUTTATI PANCHINA A -->
+      <div class="bench-unused-box">
+        <div class="bench-unused-header">
+          <span class="bench-unused-title">🪑 Bonus non sfruttati (Panchina)</span>
+          <span class="bench-unused-badge" id="bench-unused-total-a">0.00</span>
+        </div>
+        <div id="bench-unused-list-a" class="bench-unused-empty">Nessun bonus/malus nei giocatori in panchina</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-item">
+          <span class="stat-label">Goal</span>
+          <span class="stat-val goals-pill" id="goals-a">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Tot. Finale</span>
+          <span class="stat-val main" id="tot-fv-a">0.00</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">FV Campo</span>
+          <span class="stat-val" id="base-fv-a">0.00</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Voto Puro</span>
+          <span class="stat-val" id="tot-v-a">0.00</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Schierati</span>
+          <span class="stat-val" id="cnt-a">0/11</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- VERDICT & GOAL THRESHOLD -->
+    <div class="verdict-box">
+      <span class="verdict-badge" id="match-badge">Giornata 1 · Partita 1 · 2026/27</span>
+      <div class="goals-scoreline" id="goals-scoreline">0 - 0</div>
+      <div class="verdict-title" id="verdict-title">Inserisci i voti in campo</div>
+      <div class="verdict-sub" id="verdict-sub">Sotto 66.00 = 0 goal · Soglia personalizzabile</div>
+
+      <div class="goal-config-box">
+        <div class="goal-config-title">⚽ Fascia Goal (Base 66)</div>
+        <div class="goal-config-row">
+          <span>+1 goal ogni</span>
+          <input type="number" step="0.5" min="0.5" id="goal-step-input" class="goal-step-in" value="6" oninput="saveAndRecalc()">
+          <span>pt da 66</span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn" onclick="resetVotesOnly()">Azzera Voti e Bonus</button>
+        <button class="btn danger" onclick="resetAll()">Svuota partita</button>
+      </div>
+    </div>
+
+    <!-- TEAM B -->
+    <div class="team-box b">
+      <div class="team-top">
+        <input type="text" id="name-b" class="team-name-input" value="Squadra 2" oninput="saveAndRecalc()">
+        <select id="mod-b" class="mod-select" onchange="changeModule('b')">
+          <option value="5-4-1">Modulo 5-4-1</option>
+          <option value="4-5-1">Modulo 4-5-1</option>
+          <option value="5-3-2">Modulo 5-3-2</option>
+          <option value="4-4-2">Modulo 4-4-2</option>
+          <option value="3-5-2">Modulo 3-5-2</option>
+          <option value="4-3-3" selected>Modulo 4-3-3</option>
+          <option value="3-4-3">Modulo 3-4-3</option>
+        </select>
+      </div>
+
+      <!-- BONUS EXTRA SQUADRA B -->
+      <div class="bonus-section">
+        <div class="bonus-header">
+          <span class="bonus-title">➕ Punti Bonus / Malus Extra</span>
+          <span class="bonus-total-badge" id="bonus-sum-b">Tot. Extra: 0.00</span>
+        </div>
+        <div class="bonus-add-row">
+          <input type="number" step="0.5" id="bonus-pts-b" class="bonus-pts-in" placeholder="+1" onkeydown="if(event.key==='Enter') addBonusItem('b')">
+          <input type="text" id="bonus-reason-b" class="bonus-reason-in" placeholder="Motivo (es. Fattore capitano, Mod. difesa...)" onkeydown="if(event.key==='Enter') addBonusItem('b')">
+          <button class="add-bonus-btn" onclick="addBonusItem('b')">Aggiungi</button>
+        </div>
+        <div class="quick-presets">
+          <button class="preset-chip" onclick="quickAddBonus('b', 1, 'Fattore capitano')">+1 Fattore capitano</button>
+          <button class="preset-chip" onclick="quickAddBonus('b', 0.5, 'Modificatore difesa')">+0.5 Mod. difesa</button>
+          <button class="preset-chip" onclick="quickAddBonus('b', 1, 'Modificatore difesa')">+1 Mod. difesa</button>
+          <button class="preset-chip" onclick="quickAddBonus('b', 3, 'Modificatore difesa')">+3 Mod. difesa</button>
+          <button class="preset-chip" onclick="quickAddBonus('b', 1, 'Fattore campo')">+1 Fattore campo</button>
+        </div>
+        <div class="bonus-tags" id="bonus-list-b"></div>
+      </div>
+
+      <!-- BONUS NON SFRUTTATI PANCHINA B -->
+      <div class="bench-unused-box">
+        <div class="bench-unused-header">
+          <span class="bench-unused-title">🪑 Bonus non sfruttati (Panchina)</span>
+          <span class="bench-unused-badge" id="bench-unused-total-b">0.00</span>
+        </div>
+        <div id="bench-unused-list-b" class="bench-unused-empty">Nessun bonus/malus nei giocatori in panchina</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-item">
+          <span class="stat-label">Goal</span>
+          <span class="stat-val goals-pill" id="goals-b">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Tot. Finale</span>
+          <span class="stat-val main" id="tot-fv-b">0.00</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">FV Campo</span>
+          <span class="stat-val" id="base-fv-b">0.00</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Voto Puro</span>
+          <span class="stat-val" id="tot-v-b">0.00</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Schierati</span>
+          <span class="stat-val" id="cnt-b">0/11</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PITCH -->
+  <div class="pitch-wrapper">
+    <div class="half-pitch left" id="pitch-a"></div>
+    <div class="half-pitch right" id="pitch-b"></div>
+  </div>
+
+  <!-- BENCH -->
+  <div class="bench-board">
+    <div class="bench-panel a">
+      <div class="bench-title-row">
+        <span class="bench-title">🪑 Panchina Squadra 1</span>
+        <span class="bench-hint">Se Voto e FV sono compilati, il delta (FV − Voto) va nei bonus non sfruttati</span>
+      </div>
+      <div class="bench-add-bar">
+        <span class="bench-add-label">Aggiungi riserva:</span>
+        <select id="add-bench-role-a" class="role-select">
+          <option value="P">P - Portiere</option>
+          <option value="D">D - Difensore</option>
+          <option value="C" selected>C - Centrocampista</option>
+          <option value="A">A - Attaccante</option>
+        </select>
+        <button class="add-bench-btn" onclick="addBenchPlayer('a')">+ Aggiungi in panchina</button>
+      </div>
+      <div class="bench-grid" id="bench-a"></div>
+    </div>
+
+    <div class="bench-panel b">
+      <div class="bench-title-row">
+        <span class="bench-title">🪑 Panchina Squadra 2</span>
+        <span class="bench-hint">Se Voto e FV sono compilati, il delta (FV − Voto) va nei bonus non sfruttati</span>
+      </div>
+      <div class="bench-add-bar">
+        <span class="bench-add-label">Aggiungi riserva:</span>
+        <select id="add-bench-role-b" class="role-select">
+          <option value="P">P - Portiere</option>
+          <option value="D">D - Difensore</option>
+          <option value="C" selected>C - Centrocampista</option>
+          <option value="A">A - Attaccante</option>
+        </select>
+        <button class="add-bench-btn" onclick="addBenchPlayer('b')">+ Aggiungi in panchina</button>
+      </div>
+      <div class="bench-grid" id="bench-b"></div>
+    </div>
+  </div>
+
+  <!-- QUADRO COMPLETO RISULTATI PER GIORNATA -->
+  <section class="results-section">
+    <div class="results-top-bar">
+      <h2 class="results-heading">📋 Quadro Completo Risultati per Giornata (Goal & Punti)</h2>
+      <div class="results-filters">
+        <label for="filter-giornata" style="font-size:0.8rem;color:var(--muted);font-weight:700;">Filtra giornata:</label>
+        <select id="filter-giornata" class="filter-select" onchange="renderResultsBoard()">
+          <option value="ALL">Tutte le giornate</option>
+        </select>
+      </div>
+    </div>
+    <div class="giornata-groups" id="giornata-results-container"></div>
+  </section>
+</div>
+
+<!-- DATALISTS BY ROLE -->
+<datalist id="list-P"></datalist>
+<datalist id="list-D"></datalist>
+<datalist id="list-C"></datalist>
+<datalist id="list-A"></datalist>
+
+<script>
+const PLAYERS = [{"r":"P","n":"Mandas","s":"Lazio"},{"r":"P","n":"Skorupski","s":"Bologna"},{"r":"P","n":"Butez","s":"Como"},{"r":"P","n":"Svilar","s":"Roma"},{"r":"P","n":"Maignan","s":"Milan"},{"r":"P","n":"Milinkovic-Savic V.","s":"Napoli"},{"r":"P","n":"Caprile","s":"Cagliari"},{"r":"P","n":"Stankovic F.","s":"Venezia"},{"r":"P","n":"Vicario","s":"Juventus"},{"r":"P","n":"Carnesecchi","s":"Atalanta"},{"r":"P","n":"Daffara","s":"Parma"},{"r":"P","n":"Palmisani","s":"Frosinone"},{"r":"P","n":"Bijlow","s":"Genoa"},{"r":"P","n":"Martinez Jo.","s":"Inter"},{"r":"P","n":"Falcone","s":"Lecce"},{"r":"P","n":"Perri","s":"Torino"},{"r":"P","n":"Meret","s":"Napoli"},{"r":"P","n":"Gollini","s":"Roma"},{"r":"P","n":"Provedel","s":"Inter"},{"r":"P","n":"Tornqvist","s":"Monza"},{"r":"P","n":"De Gea","s":"Fiorentina"},{"r":"P","n":"Muric","s":"Sassuolo"},{"r":"P","n":"Okoye","s":"Udinese"},{"r":"P","n":"Sanchez Ro.","s":"Como"},{"r":"P","n":"Corvi","s":"Parma"},{"r":"P","n":"Sportiello","s":"Atalanta"},{"r":"P","n":"Thiam","s":"Monza"},{"r":"P","n":"Pessina Mas.","s":"Bologna"},{"r":"P","n":"Christensen O.","s":"Fiorentina"},{"r":"P","n":"Turati","s":"Sassuolo"},{"r":"P","n":"Happonen","s":"Bologna"},{"r":"P","n":"Sherri","s":"Cagliari"},{"r":"P","n":"Vigorito","s":"Como"},{"r":"P","n":"Lezzerini","s":"Fiorentina"},{"r":"P","n":"Desplanches","s":"Frosinone"},{"r":"P","n":"Lolic","s":"Frosinone"},{"r":"P","n":"Sommariva","s":"Genoa"},{"r":"P","n":"Stolz","s":"Genoa"},{"r":"P","n":"Di Gennaro","s":"Inter"},{"r":"P","n":"Pinsoglio","s":"Juventus"},{"r":"P","n":"Motta","s":"Lazio"},{"r":"P","n":"Renzetti","s":"Lazio"},{"r":"P","n":"Terracciano","s":"Milan"},{"r":"P","n":"Torriani","s":"Milan"},{"r":"P","n":"Strajnar","s":"Monza"},{"r":"P","n":"Contini","s":"Napoli"},{"r":"P","n":"De Marzi","s":"Roma"},{"r":"P","n":"Russo A.","s":"Sassuolo"},{"r":"P","n":"Mascardi","s":"Torino"},{"r":"P","n":"Siviero","s":"Torino"},{"r":"P","n":"Padelli","s":"Udinese"},{"r":"P","n":"Grandi","s":"Venezia"},{"r":"P","n":"Pozzi","s":"Venezia"},{"r":"P","n":"Satalino","s":"Sassuolo"},{"r":"P","n":"Penev","s":"Lecce"},{"r":"P","n":"Pisseri","s":"Frosinone"},{"r":"P","n":"Radunovic","s":"Cagliari"},{"r":"P","n":"Montipò","s":"Venezia"},{"r":"P","n":"Bleve","s":"Lecce"},{"r":"P","n":"Grabara","s":"Juventus"},{"r":"P","n":"Mrozek","s":"Udinese"},{"r":"P","n":"Ghidotti","s":"Parma"},{"r":"P","n":"Pompei","s":"Atalanta"},{"r":"P","n":"Neto","s":"Juventus"},{"r":"P","n":"Vasquez D.","s":"Roma"},{"r":"P","n":"Sonzogni","s":"Atalanta"},{"r":"D","n":"Ramon","s":"Como"},{"r":"D","n":"Wesley","s":"Roma"},{"r":"D","n":"Dimarco","s":"Inter"},{"r":"D","n":"Bremer","s":"Juventus"},{"r":"D","n":"Miranda J.","s":"Bologna"},{"r":"D","n":"Carlos Augusto","s":"Inter"},{"r":"D","n":"Hainaut","s":"Venezia"},{"r":"D","n":"Kaiki","s":"Como"},{"r":"D","n":"Tavares N.","s":"Lazio"},{"r":"D","n":"Gila","s":"Milan"},{"r":"D","n":"Mangas","s":"Monza"},{"r":"D","n":"Hermoso","s":"Roma"},{"r":"D","n":"Balerdi","s":"Roma"},{"r":"D","n":"Jimenez A.","s":"Fiorentina"},{"r":"D","n":"Oyono A.","s":"Frosinone"},{"r":"D","n":"Kamara H.","s":"Udinese"},{"r":"D","n":"Molina N.","s":"Roma"},{"r":"D","n":"Provstgaard","s":"Lazio"},{"r":"D","n":"Floriani Mussolini","s":"Lazio"},{"r":"D","n":"Lulli","s":"Roma"},{"r":"D","n":"Belghali","s":"Torino"},{"r":"D","n":"Casale","s":"Bologna"},{"r":"D","n":"Bisseck","s":"Inter"},{"r":"D","n":"Ndicka","s":"Roma"},{"r":"D","n":"Couto","s":"Como"},{"r":"D","n":"Bracaglia","s":"Frosinone"},{"r":"D","n":"Tiago Gabriel","s":"Lecce"},{"r":"D","n":"Tomori","s":"Milan"},{"r":"D","n":"Rrahmani","s":"Napoli"},{"r":"D","n":"Ghilardi","s":"Roma"},{"r":"D","n":"Abankwah","s":"Udinese"},{"r":"D","n":"Monterisi","s":"Frosinone"},{"r":"D","n":"Bastoni","s":"Inter"},{"r":"D","n":"Pavlovic","s":"Milan"},{"r":"D","n":"Doig","s":"Sassuolo"},{"r":"D","n":"Goglichidze","s":"Monza"},{"r":"D","n":"Theate","s":"Bologna"},{"r":"D","n":"Zortea","s":"Bologna"},{"r":"D","n":"Akanji","s":"Inter"},{"r":"D","n":"Gatti","s":"Juventus"},{"r":"D","n":"Kalulu","s":"Juventus"},{"r":"D","n":"Kouadio","s":"Monza"},{"r":"D","n":"Di Lorenzo","s":"Napoli"},{"r":"D","n":"Mancini","s":"Roma"},{"r":"D","n":"Comuzzo","s":"Torino"},{"r":"D","n":"Valle","s":"Como"},{"r":"D","n":"Doekhi","s":"Lazio"},{"r":"D","n":"Gallo","s":"Lecce"},{"r":"D","n":"De Winter","s":"Milan"},{"r":"D","n":"Birindelli","s":"Monza"},{"r":"D","n":"Valeri","s":"Parma"},{"r":"D","n":"Coco","s":"Torino"},{"r":"D","n":"Alaba","s":"Udinese"},{"r":"D","n":"Bellanova","s":"Atalanta"},{"r":"D","n":"Kempf","s":"Como"},{"r":"D","n":"Ostigard","s":"Genoa"},{"r":"D","n":"Pedraza","s":"Lazio"},{"r":"D","n":"Ismajli","s":"Torino"},{"r":"D","n":"Chalobah T.","s":"Como"},{"r":"D","n":"Terzic","s":"Frosinone"},{"r":"D","n":"Favasuli","s":"Napoli"},{"r":"D","n":"Ehizibue","s":"Genoa"},{"r":"D","n":"Scalvini","s":"Atalanta"},{"r":"D","n":"Zè Pedro","s":"Cagliari"},{"r":"D","n":"Joao Mario","s":"Fiorentina"},{"r":"D","n":"Calvani","s":"Frosinone"},{"r":"D","n":"Stones","s":"Inter"},{"r":"D","n":"Celik","s":"Juventus"},{"r":"D","n":"Cabal","s":"Juventus"},{"r":"D","n":"Cambiaso","s":"Juventus"},{"r":"D","n":"Siebert","s":"Lecce"},{"r":"D","n":"Carboni A.","s":"Monza"},{"r":"D","n":"Spinazzola","s":"Napoli"},{"r":"D","n":"Mazzocchi","s":"Venezia"},{"r":"D","n":"Delprato","s":"Parma"},{"r":"D","n":"Ziolkowski","s":"Monza"},{"r":"D","n":"Solet","s":"Udinese"},{"r":"D","n":"Spence","s":"Inter"},{"r":"D","n":"Leysen F.","s":"Sassuolo"},{"r":"D","n":"Leite","s":"Lazio"},{"r":"D","n":"Darmian","s":"Bologna"},{"r":"D","n":"Kolasinac","s":"Atalanta"},{"r":"D","n":"Zappacosta","s":"Atalanta"},{"r":"D","n":"Lucumì","s":"Juventus"},{"r":"D","n":"Rodriguez Ju.","s":"Cagliari"},{"r":"D","n":"Obert","s":"Cagliari"},{"r":"D","n":"Pongracic","s":"Fiorentina"},{"r":"D","n":"Valdepenas","s":"Fiorentina"},{"r":"D","n":"Marcandalli","s":"Genoa"},{"r":"D","n":"Vasquez","s":"Genoa"},{"r":"D","n":"Veiga D.","s":"Lecce"},{"r":"D","n":"Beukema","s":"Napoli"},{"r":"D","n":"Marin R.","s":"Napoli"},{"r":"D","n":"Olivera","s":"Napoli"},{"r":"D","n":"Troilo","s":"Parma"},{"r":"D","n":"Idzes","s":"Sassuolo"},{"r":"D","n":"Palma","s":"Udinese"},{"r":"D","n":"Vojvoda","s":"Udinese"},{"r":"D","n":"Odenthal","s":"Sassuolo"},{"r":"D","n":"Fortini","s":"Torino"},{"r":"D","n":"Sutalo J.","s":"Lazio"},{"r":"D","n":"Juan Jesus","s":"Venezia"},{"r":"D","n":"Bernasconi","s":"Atalanta"},{"r":"D","n":"Helland","s":"Bologna"},{"r":"D","n":"Heggem","s":"Bologna"},{"r":"D","n":"Mina","s":"Cagliari"},{"r":"D","n":"Smolcic I.","s":"Como"},{"r":"D","n":"Dragusin","s":"Fiorentina"},{"r":"D","n":"Viery","s":"Fiorentina"},{"r":"D","n":"Dodò","s":"Fiorentina"},{"r":"D","n":"Cittadini","s":"Frosinone"},{"r":"D","n":"Kelly L.","s":"Juventus"},{"r":"D","n":"Diawara S.","s":"Milan"},{"r":"D","n":"Bartesaghi","s":"Milan"},{"r":"D","n":"Lucchesi","s":"Monza"},{"r":"D","n":"Koulierakis","s":"Roma"},{"r":"D","n":"Comert","s":"Torino"},{"r":"D","n":"Zanoli","s":"Udinese"},{"r":"D","n":"Halhal","s":"Venezia"},{"r":"D","n":"Sagrado","s":"Venezia"},{"r":"D","n":"Haps","s":"Venezia"},{"r":"D","n":"Obrador","s":"Sassuolo"},{"r":"D","n":"Cinquegrano","s":"Sassuolo"},{"r":"D","n":"Caleta-Car","s":"Sassuolo"},{"r":"D","n":"Diego Carlos","s":"Parma"},{"r":"D","n":"Sugawara","s":"Cagliari"},{"r":"D","n":"Patterson","s":"Torino"},{"r":"D","n":"Holm","s":"Bologna"},{"r":"D","n":"Alhassane","s":"Bologna"},{"r":"D","n":"Kofler","s":"Cagliari"},{"r":"D","n":"Mitaj","s":"Genoa"},{"r":"D","n":"Pavard","s":"Inter"},{"r":"D","n":"Gaspar K.","s":"Lecce"},{"r":"D","n":"Estupinan","s":"Milan"},{"r":"D","n":"Bakoune","s":"Monza"},{"r":"D","n":"Ndiaye","s":"Parma"},{"r":"D","n":"Britschgi","s":"Parma"},{"r":"D","n":"Rensch","s":"Roma"},{"r":"D","n":"Kabasele","s":"Udinese"},{"r":"D","n":"Kristensen T.","s":"Atalanta"},{"r":"D","n":"Ebosse","s":"Udinese"},{"r":"D","n":"Moreno M.","s":"Venezia"},{"r":"D","n":"Correia T.","s":"Venezia"},{"r":"D","n":"Badiashile","s":"Napoli"},{"r":"D","n":"Dembelè A.","s":"Lecce"},{"r":"D","n":"Rodriguez R.","s":"Torino"},{"r":"D","n":"Vitik","s":"Bologna"},{"r":"D","n":"De Silvestri","s":"Bologna"},{"r":"D","n":"Van Der Brempt","s":"Sassuolo"},{"r":"D","n":"Ranieri L.","s":"Fiorentina"},{"r":"D","n":"Amey","s":"Frosinone"},{"r":"D","n":"Sabelli","s":"Genoa"},{"r":"D","n":"Lazzari","s":"Lazio"},{"r":"D","n":"Ndaba","s":"Lecce"},{"r":"D","n":"Gabbia","s":"Milan"},{"r":"D","n":"Walukiewicz","s":"Sassuolo"},{"r":"D","n":"Bertola","s":"Udinese"},{"r":"D","n":"Arizala","s":"Udinese"},{"r":"D","n":"Bella-Kotchap","s":"Venezia"},{"r":"D","n":"Drobnic","s":"Parma"},{"r":"D","n":"Grandu","s":"Cagliari"},{"r":"D","n":"Hien","s":"Atalanta"},{"r":"D","n":"Kossounou","s":"Atalanta"},{"r":"D","n":"Idrissi R.","s":"Cagliari"},{"r":"D","n":"Goldaniga","s":"Como"},{"r":"D","n":"Parisi","s":"Fiorentina"},{"r":"D","n":"Akpoguma","s":"Frosinone"},{"r":"D","n":"Otoa","s":"Genoa"},{"r":"D","n":"Puczka","s":"Genoa"},{"r":"D","n":"Rugani","s":"Juventus"},{"r":"D","n":"Pellegrini Lu.","s":"Lazio"},{"r":"D","n":"Marusic","s":"Lazio"},{"r":"D","n":"Jean","s":"Lecce"},{"r":"D","n":"Antov","s":"Monza"},{"r":"D","n":"Buongiorno","s":"Napoli"},{"r":"D","n":"Marianucci","s":"Napoli"},{"r":"D","n":"Valenti","s":"Parma"},{"r":"D","n":"Carboni F.","s":"Parma"},{"r":"D","n":"Candè","s":"Sassuolo"},{"r":"D","n":"Pieragnolo","s":"Sassuolo"},{"r":"D","n":"Biraghi","s":"Torino"},{"r":"D","n":"Schingtienne","s":"Venezia"},{"r":"D","n":"Sverko","s":"Venezia"},{"r":"D","n":"Gomes","s":"Venezia"},{"r":"D","n":"Franjic","s":"Venezia"},{"r":"D","n":"Aurelio","s":"Cagliari"},{"r":"D","n":"Omar Fayed","s":"Frosinone"},{"r":"D","n":"Terracciano F.","s":"Milan"},{"r":"D","n":"Maye","s":"Monza"},{"r":"D","n":"Tchato","s":"Frosinone"},{"r":"D","n":"Kambwala","s":"Como"},{"r":"D","n":"Drameh","s":"Genoa"},{"r":"D","n":"Obric","s":"Atalanta"},{"r":"C","n":"Rabiot","s":"Milan"},{"r":"C","n":"Pulisic","s":"Milan"},{"r":"C","n":"Paz N.","s":"Como"},{"r":"C","n":"Zaccagni","s":"Lazio"},{"r":"C","n":"Mora","s":"Roma"},{"r":"C","n":"Calhanoglu","s":"Inter"},{"r":"C","n":"De Bruyne","s":"Napoli"},{"r":"C","n":"Calò","s":"Frosinone"},{"r":"C","n":"Isaksen","s":"Lazio"},{"r":"C","n":"Moreira","s":"Milan"},{"r":"C","n":"Schmid","s":"Frosinone"},{"r":"C","n":"Frattesi","s":"Lazio"},{"r":"C","n":"McTominay","s":"Napoli"},{"r":"C","n":"Pobega","s":"Bologna"},{"r":"C","n":"Orsolini","s":"Bologna"},{"r":"C","n":"Baturina","s":"Como"},{"r":"C","n":"Barella","s":"Inter"},{"r":"C","n":"Taylor K.","s":"Lazio"},{"r":"C","n":"Zalewski","s":"Atalanta"},{"r":"C","n":"Bernardeschi","s":"Bologna"},{"r":"C","n":"Messias","s":"Genoa"},{"r":"C","n":"Zielinski","s":"Inter"},{"r":"C","n":"Ekkelenkamp","s":"Udinese"},{"r":"C","n":"Da Cunha","s":"Como"},{"r":"C","n":"Diouf","s":"Inter"},{"r":"C","n":"Politano","s":"Napoli"},{"r":"C","n":"Cristante","s":"Roma"},{"r":"C","n":"Mastantuono","s":"Fiorentina"},{"r":"C","n":"Sucic P.","s":"Inter"},{"r":"C","n":"Koopmeiners","s":"Juventus"},{"r":"C","n":"Coulibaly L.","s":"Lecce"},{"r":"C","n":"Konè M.","s":"Roma"},{"r":"C","n":"Zaniolo","s":"Udinese"},{"r":"C","n":"Njie","s":"Fiorentina"},{"r":"C","n":"Cissè A.","s":"Milan"},{"r":"C","n":"Cambiaghi","s":"Bologna"},{"r":"C","n":"Adopo","s":"Cagliari"},{"r":"C","n":"Mandragora","s":"Torino"},{"r":"C","n":"Masini","s":"Frosinone"},{"r":"C","n":"Zhegrova","s":"Juventus"},{"r":"C","n":"Alajbegovic","s":"Juventus"},{"r":"C","n":"Elmas","s":"Atalanta"},{"r":"C","n":"McKennie","s":"Juventus"},{"r":"C","n":"Conceicao","s":"Juventus"},{"r":"C","n":"Modric","s":"Milan"},{"r":"C","n":"Pisilli","s":"Roma"},{"r":"C","n":"Matic","s":"Sassuolo"},{"r":"C","n":"Kessiè","s":"Atalanta"},{"r":"C","n":"Ferguson","s":"Bologna"},{"r":"C","n":"Romano","s":"Cagliari"},{"r":"C","n":"Baldanzi","s":"Genoa"},{"r":"C","n":"Belahyane","s":"Lazio"},{"r":"C","n":"Gilmour","s":"Napoli"},{"r":"C","n":"Lobotka","s":"Napoli"},{"r":"C","n":"Hutchinson","s":"Milan"},{"r":"C","n":"Mbangula","s":"Bologna"},{"r":"C","n":"Caqueret","s":"Como"},{"r":"C","n":"Liberali","s":"Como"},{"r":"C","n":"Ellertsson","s":"Genoa"},{"r":"C","n":"Dele-Bashiru","s":"Lazio"},{"r":"C","n":"Cancellieri","s":"Lazio"},{"r":"C","n":"Jashari","s":"Milan"},{"r":"C","n":"Adzic","s":"Sassuolo"},{"r":"C","n":"Bakola","s":"Sassuolo"},{"r":"C","n":"Samardzic","s":"Atalanta"},{"r":"C","n":"Fabbian","s":"Parma"},{"r":"C","n":"Zerbin","s":"Frosinone"},{"r":"C","n":"Vergara","s":"Napoli"},{"r":"C","n":"Gonzalez N.","s":"Juventus"},{"r":"C","n":"Goncalves P.","s":"Fiorentina"},{"r":"C","n":"El Shaarawy","s":"Genoa"},{"r":"C","n":"Ederson D.S.","s":"Atalanta"},{"r":"C","n":"Gaetano","s":"Atalanta"},{"r":"C","n":"Perrone","s":"Como"},{"r":"C","n":"Gudmundsson A.","s":"Lazio"},{"r":"C","n":"Traorè Hj.","s":"Genoa"},{"r":"C","n":"Chukwueze","s":"Milan"},{"r":"C","n":"Pessina","s":"Monza"},{"r":"C","n":"Cacciamani","s":"Torino"},{"r":"C","n":"Fitz-Jim","s":"Torino"},{"r":"C","n":"Vlasic","s":"Torino"},{"r":"C","n":"Basic","s":"Venezia"},{"r":"C","n":"Braganca","s":"Torino"},{"r":"C","n":"Milla","s":"Como"},{"r":"C","n":"Atta","s":"Fiorentina"},{"r":"C","n":"Cichella","s":"Frosinone"},{"r":"C","n":"Frendrup","s":"Genoa"},{"r":"C","n":"Douglas Luiz","s":"Juventus"},{"r":"C","n":"Maleh","s":"Lecce"},{"r":"C","n":"Saelemaekers","s":"Milan"},{"r":"C","n":"Musah","s":"Milan"},{"r":"C","n":"Zambo Anguissa","s":"Napoli"},{"r":"C","n":"Thorstvedt","s":"Sassuolo"},{"r":"C","n":"Gineitis","s":"Torino"},{"r":"C","n":"Karlstrom","s":"Udinese"},{"r":"C","n":"Perez K.","s":"Venezia"},{"r":"C","n":"Sierro","s":"Parma"},{"r":"C","n":"Lovric","s":"Udinese"},{"r":"C","n":"Rowe","s":"Atalanta"},{"r":"C","n":"Winks","s":"Cagliari"},{"r":"C","n":"Fagioli","s":"Fiorentina"},{"r":"C","n":"Akinsanmiro","s":"Monza"},{"r":"C","n":"Colpani","s":"Monza"},{"r":"C","n":"Keita M.","s":"Parma"},{"r":"C","n":"Almqvist","s":"Parma"},{"r":"C","n":"Volpato","s":"Sassuolo"},{"r":"C","n":"Casadei","s":"Torino"},{"r":"C","n":"Piotrowski","s":"Udinese"},{"r":"C","n":"Jones C.","s":"Inter"},{"r":"C","n":"De Roon","s":"Roma"},{"r":"C","n":"Pasalic","s":"Atalanta"},{"r":"C","n":"Odgaard","s":"Bologna"},{"r":"C","n":"Oulai","s":"Fiorentina"},{"r":"C","n":"Luis Henrique","s":"Inter"},{"r":"C","n":"Mkhitaryan","s":"Inter"},{"r":"C","n":"Busio","s":"Venezia"},{"r":"C","n":"Tourè I.","s":"Monza"},{"r":"C","n":"Monteiro J.","s":"Lecce"},{"r":"C","n":"Dominguez B.","s":"Sassuolo"},{"r":"C","n":"Fazzini","s":"Cagliari"},{"r":"C","n":"Fadera","s":"Cagliari"},{"r":"C","n":"Ndour","s":"Fiorentina"},{"r":"C","n":"Brescianini","s":"Fiorentina"},{"r":"C","n":"Fini","s":"Frosinone"},{"r":"C","n":"Locatelli","s":"Juventus"},{"r":"C","n":"Rovella","s":"Lazio"},{"r":"C","n":"Berisha M.","s":"Lecce"},{"r":"C","n":"Sohm","s":"Venezia"},{"r":"C","n":"Foe Ondoa","s":"Monza"},{"r":"C","n":"Sulemana I.","s":"Sassuolo"},{"r":"C","n":"Deiola","s":"Cagliari"},{"r":"C","n":"Addai","s":"Como"},{"r":"C","n":"Rodriguez Je.","s":"Como"},{"r":"C","n":"Hasa","s":"Frosinone"},{"r":"C","n":"Amorim","s":"Genoa"},{"r":"C","n":"Gorter","s":"Lecce"},{"r":"C","n":"Ngom","s":"Lecce"},{"r":"C","n":"Ricci S.","s":"Como"},{"r":"C","n":"Colombo L.","s":"Monza"},{"r":"C","n":"Ordonez C.","s":"Parma"},{"r":"C","n":"Unai Gomez","s":"Udinese"},{"r":"C","n":"Helgason","s":"Venezia"},{"r":"C","n":"Sow","s":"Genoa"},{"r":"C","n":"Sarr P.","s":"Juventus"},{"r":"C","n":"Moro N.","s":"Bologna"},{"r":"C","n":"Meichtry","s":"Genoa"},{"r":"C","n":"Thuram K.","s":"Juventus"},{"r":"C","n":"Pierotti","s":"Lecce"},{"r":"C","n":"Loftus-Cheek","s":"Milan"},{"r":"C","n":"Cremaschi","s":"Parma"},{"r":"C","n":"Nicolussi Caviglia","s":"Parma"},{"r":"C","n":"Bernabè","s":"Parma"},{"r":"C","n":"Ilic","s":"Lecce"},{"r":"C","n":"Oristanio","s":"Torino"},{"r":"C","n":"Dagasso","s":"Venezia"},{"r":"C","n":"Pellegrini Lo.","s":"Roma"},{"r":"C","n":"Wiafe","s":"Genoa"},{"r":"C","n":"Amondarain","s":"Bologna"},{"r":"C","n":"El Azzouzi O.","s":"Bologna"},{"r":"C","n":"Lahdo","s":"Como"},{"r":"C","n":"Venturino","s":"Genoa"},{"r":"C","n":"Stankovic A.","s":"Inter"},{"r":"C","n":"Fofana Sa.","s":"Lecce"},{"r":"C","n":"Gandelman","s":"Lecce"},{"r":"C","n":"Folorunsho","s":"Monza"},{"r":"C","n":"Diallo O.","s":"Parma"},{"r":"C","n":"Lipani","s":"Sassuolo"},{"r":"C","n":"Konè I.","s":"Sassuolo"},{"r":"C","n":"Ilkhan","s":"Torino"},{"r":"C","n":"Aboukhlal","s":"Torino"},{"r":"C","n":"Miller L.","s":"Udinese"},{"r":"C","n":"Zarraga","s":"Udinese"},{"r":"C","n":"Chakvetadze","s":"Udinese"},{"r":"C","n":"Mout","s":"Monza"},{"r":"C","n":"Massolin","s":"Cagliari"},{"r":"C","n":"Jovanovic","s":"Udinese"},{"r":"C","n":"Fernandez T.","s":"Venezia"},{"r":"C","n":"Liteta","s":"Cagliari"},{"r":"C","n":"Felici","s":"Cagliari"},{"r":"C","n":"El Azzouzi A.","s":"Frosinone"},{"r":"C","n":"Kone B.","s":"Frosinone"},{"r":"C","n":"Gelli F.","s":"Frosinone"},{"r":"C","n":"Cataldi","s":"Lazio"},{"r":"C","n":"Przyborek","s":"Lazio"},{"r":"C","n":"Kaba","s":"Lecce"},{"r":"C","n":"Ciurria","s":"Monza"},{"r":"C","n":"Boloca","s":"Sassuolo"},{"r":"C","n":"Duncan","s":"Venezia"},{"r":"C","n":"Grillitsch","s":"Frosinone"},{"r":"C","n":"Forson O.","s":"Monza"},{"r":"C","n":"Laerke","s":"Lecce"},{"r":"C","n":"Comotto","s":"Milan"},{"r":"C","n":"Ciervo","s":"Cagliari"},{"r":"C","n":"Gagliardini","s":"Cagliari"},{"r":"C","n":"Libra","s":"Bologna"},{"r":"A","n":"Malen","s":"Roma"},{"r":"A","n":"Thuram","s":"Inter"},{"r":"A","n":"Martinez L.","s":"Inter"},{"r":"A","n":"Krstovic","s":"Atalanta"},{"r":"A","n":"Douvikas","s":"Como"},{"r":"A","n":"Esposito F.P.","s":"Inter"},{"r":"A","n":"Soulè","s":"Roma"},{"r":"A","n":"Varela G.","s":"Monza"},{"r":"A","n":"Woltemade","s":"Juventus"},{"r":"A","n":"Noslin","s":"Lazio"},{"r":"A","n":"Ghedjemis","s":"Frosinone"},{"r":"A","n":"Adams C.","s":"Torino"},{"r":"A","n":"Osmajic","s":"Genoa"},{"r":"A","n":"Maldini","s":"Cagliari"},{"r":"A","n":"Esposito Se.","s":"Sassuolo"},{"r":"A","n":"Hojlund","s":"Napoli"},{"r":"A","n":"Simeone","s":"Torino"},{"r":"A","n":"Raimondo","s":"Frosinone"},{"r":"A","n":"Pellegrino M.","s":"Fiorentina"},{"r":"A","n":"Robinson J.","s":"Monza"},{"r":"A","n":"De Ketelaere","s":"Atalanta"},{"r":"A","n":"Kvernadze","s":"Frosinone"},{"r":"A","n":"Dybala","s":"Roma"},{"r":"A","n":"Ramos G.","s":"Milan"},{"r":"A","n":"Lang","s":"Napoli"},{"r":"A","n":"Castro S.","s":"Roma"},{"r":"A","n":"Pinamonti","s":"Lazio"},{"r":"A","n":"Bonny","s":"Inter"},{"r":"A","n":"Kolo Muani","s":"Juventus"},{"r":"A","n":"Mota","s":"Monza"},{"r":"A","n":"Laurientè","s":"Sassuolo"},{"r":"A","n":"Romero D.","s":"Parma"},{"r":"A","n":"Lontani","s":"Parma"},{"r":"A","n":"Scamacca","s":"Atalanta"},{"r":"A","n":"Mendy P.","s":"Cagliari"},{"r":"A","n":"Diao","s":"Como"},{"r":"A","n":"Berardi","s":"Sassuolo"},{"r":"A","n":"Kean","s":"Como"},{"r":"A","n":"Bobcek","s":"Frosinone"},{"r":"A","n":"Boga","s":"Juventus"},{"r":"A","n":"Adams A.","s":"Venezia"},{"r":"A","n":"Nzola","s":"Cagliari"},{"r":"A","n":"Raspadori","s":"Atalanta"},{"r":"A","n":"Yildiz","s":"Juventus"},{"r":"A","n":"N'Dri","s":"Lecce"},{"r":"A","n":"Bowie","s":"Sassuolo"},{"r":"A","n":"Kulenovic","s":"Torino"},{"r":"A","n":"Davis K.","s":"Udinese"},{"r":"A","n":"Elphege","s":"Parma"},{"r":"A","n":"Birligea","s":"Frosinone"},{"r":"A","n":"Zeballos","s":"Monza"},{"r":"A","n":"Piccoli","s":"Bologna"},{"r":"A","n":"Fatah","s":"Lecce"},{"r":"A","n":"Beto","s":"Fiorentina"},{"r":"A","n":"Dovbyk","s":"Bologna"},{"r":"A","n":"Yeboah J.","s":"Venezia"},{"r":"A","n":"Adorante","s":"Venezia"},{"r":"A","n":"Santos A.","s":"Napoli"},{"r":"A","n":"Tourè E.","s":"Parma"},{"r":"A","n":"Vitinha O.","s":"Genoa"},{"r":"A","n":"Geubbels","s":"Lecce"},{"r":"A","n":"Giovane","s":"Napoli"},{"r":"A","n":"Gueye","s":"Udinese"},{"r":"A","n":"Colombo","s":"Genoa"},{"r":"A","n":"Stulic","s":"Lecce"},{"r":"A","n":"Frigan","s":"Parma"},{"r":"A","n":"Zapata D.","s":"Torino"},{"r":"A","n":"Kevin Carlos","s":"Cagliari"},{"r":"A","n":"Gnonto","s":"Fiorentina"},{"r":"A","n":"Pellegri","s":"Torino"},{"r":"A","n":"Cutrone","s":"Monza"},{"r":"A","n":"Neres","s":"Napoli"},{"r":"A","n":"Lucca","s":"Napoli"},{"r":"A","n":"Bayo V.","s":"Udinese"},{"r":"A","n":"Lauberbach","s":"Venezia"},{"r":"A","n":"Trepy","s":"Cagliari"},{"r":"A","n":"Ekhator","s":"Juventus"},{"r":"A","n":"Camarda","s":"Milan"},{"r":"A","n":"Rrahmani Al.","s":"Venezia"},{"r":"A","n":"Ngonge","s":"Monza"},{"r":"A","n":"Enem","s":"Bologna"},{"r":"A","n":"Esteban","s":"Lecce"},{"r":"A","n":"Sulemana K.","s":"Atalanta"},{"r":"A","n":"Havel","s":"Genoa"},{"r":"A","n":"Lisman","s":"Venezia"},{"r":"A","n":"Milik","s":"Juventus"},{"r":"A","n":"De Martis","s":"Parma"},{"r":"A","n":"Robinho Junior","s":"Genoa"},{"r":"A","n":"Skjellerup","s":"Sassuolo"}];
+
+const MODULES = {
+  "5-4-1": { D: 5, C: 4, A: 1 },
+  "4-5-1": { D: 4, C: 5, A: 1 },
+  "5-3-2": { D: 5, C: 3, A: 2 },
+  "4-4-2": { D: 4, C: 4, A: 2 },
+  "3-5-2": { D: 3, C: 5, A: 2 },
+  "4-3-3": { D: 4, C: 3, A: 3 },
+  "3-4-3": { D: 3, C: 4, A: 3 }
+};
+
+function makeDefaultBenchSlots() {
+  return [
+    { id: "b1", role: "P" },
+    { id: "b2", role: "D" },
+    { id: "b3", role: "D" },
+    { id: "b4", role: "C" },
+    { id: "b5", role: "C" },
+    { id: "b6", role: "A" },
+    { id: "b7", role: "A" }
+  ];
+}
+
+function createEmptyMatch(title, giornata = 1, goalStep = 6) {
+  return {
+    title: title,
+    giornata: giornata,
+    goalStep: (!isNaN(parseFloat(goalStep)) && parseFloat(goalStep) > 0) ? parseFloat(goalStep) : 6,
+    nameA: "Squadra 1",
+    nameB: "Squadra 2",
+    modA: "4-3-3",
+    modB: "3-4-3",
+    bonusItemsA: [],
+    bonusItemsB: [],
+    benchSlotsA: makeDefaultBenchSlots(),
+    benchSlotsB: makeDefaultBenchSlots(),
+    benchCounterA: 8,
+    benchCounterB: 8,
+    slots: {}
+  };
+}
+
+const CLUB_LOOKUP = {};
+
+function initDatalists() {
+  const sorted = [...PLAYERS].sort((a, b) => a.n.localeCompare(b.n));
+  const lists = {
+    P: document.getElementById('list-P'),
+    D: document.getElementById('list-D'),
+    C: document.getElementById('list-C'),
+    A: document.getElementById('list-A')
+  };
+  sorted.forEach(p => {
+    const label = `${p.n} (${p.s})`;
+    CLUB_LOOKUP[label.toLowerCase()] = p.s;
+    CLUB_LOOKUP[p.n.toLowerCase()] = p.s;
+    const opt = document.createElement('option');
+    opt.value = label;
+    if (lists[p.r]) lists[p.r].appendChild(opt);
+  });
+}
+
+let appState = {
+  activeMatchIdx: 0,
+  matchCounter: 1,
+  goalStep: 6,
+  matches: [createEmptyMatch("Partita 1", 1)]
+};
+
+function getCurrentMatch() {
+  return appState.matches[appState.activeMatchIdx];
+}
+
+function syncFormFromCurrentMatch() {
+  const m = getCurrentMatch();
+  const gVal = parseInt(m.giornata, 10) || 1;
+  const mTitle = (m.title || "").trim() || `Partita ${appState.activeMatchIdx + 1}`;
+  m.title = mTitle;
+  document.getElementById('match-title-input').value = mTitle;
+  document.getElementById('giornata-input').value = gVal;
+  document.getElementById('name-a').value = m.nameA || "Squadra 1";
+  document.getElementById('name-b').value = m.nameB || "Squadra 2";
+  document.getElementById('mod-a').value = m.modA || "4-3-3";
+  document.getElementById('mod-b').value = m.modB || "3-4-3";
+  const mStep = parseFloat(m.goalStep);
+  m.goalStep = (!isNaN(mStep) && mStep > 0) ? mStep : (appState.goalStep || 6);
+  document.getElementById('goal-step-input').value = m.goalStep;
+  document.getElementById('match-badge').textContent = `Giornata ${gVal} · ${m.title} · 2026/27`;
+  renderBonusList('a');
+  renderBonusList('b');
+  renderPitch('a');
+  renderPitch('b');
+  renderBench('a');
+  renderBench('b');
+  renderMatchTabs();
+}
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('fanta_confronto_26_27_v8');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed.matches) && parsed.matches.length > 0) {
+        const fallbackStep = (!isNaN(parseFloat(parsed.goalStep)) && parseFloat(parsed.goalStep) > 0) ? parseFloat(parsed.goalStep) : 6;
+        appState.matches = parsed.matches.map((m, idx) => ({
+          ...createEmptyMatch(`Partita ${idx + 1}`, 1, fallbackStep),
+          ...m,
+          giornata: parseInt(m.giornata, 10) || 1,
+          goalStep: (!isNaN(parseFloat(m.goalStep)) && parseFloat(m.goalStep) > 0) ? parseFloat(m.goalStep) : fallbackStep,
+          bonusItemsA: Array.isArray(m.bonusItemsA) ? m.bonusItemsA : [],
+          bonusItemsB: Array.isArray(m.bonusItemsB) ? m.bonusItemsB : [],
+          benchSlotsA: Array.isArray(m.benchSlotsA) && m.benchSlotsA.length ? m.benchSlotsA : makeDefaultBenchSlots(),
+          benchSlotsB: Array.isArray(m.benchSlotsB) && m.benchSlotsB.length ? m.benchSlotsB : makeDefaultBenchSlots(),
+          slots: m.slots && typeof m.slots === 'object' ? m.slots : {}
+        }));
+        appState.activeMatchIdx = Math.min(parsed.activeMatchIdx || 0, appState.matches.length - 1);
+        appState.matchCounter = parsed.matchCounter || (appState.matches.length + 1);
+        const parsedStep = parseFloat(parsed.goalStep);
+        appState.goalStep = (!isNaN(parsedStep) && parsedStep > 0) ? parsedStep : 6;
+      }
+    }
+  } catch (e) {}
+}
+
+function persistState() {
+  const m = getCurrentMatch();
+  const rawTitle = document.getElementById('match-title-input').value.trim();
+  m.title = rawTitle || `Partita ${appState.activeMatchIdx + 1}`;
+  const gVal = parseInt(document.getElementById('giornata-input').value, 10);
+  m.giornata = (!isNaN(gVal) && gVal >= 1) ? gVal : 1;
+  m.nameA = document.getElementById('name-a').value;
+  m.nameB = document.getElementById('name-b').value;
+  m.modA = document.getElementById('mod-a').value;
+  m.modB = document.getElementById('mod-b').value;
+  const stepVal = parseFloat(document.getElementById('goal-step-input').value);
+  m.goalStep = (!isNaN(stepVal) && stepVal > 0) ? stepVal : 6;
+  appState.goalStep = m.goalStep;
+  document.getElementById('match-badge').textContent = `Giornata ${m.giornata} · ${m.title} · 2026/27`;
+  try {
+    localStorage.setItem('fanta_confronto_26_27_v8', JSON.stringify(appState));
+  } catch (e) {}
+}
+
+function renderMatchTabs() {
+  const tabsEl = document.getElementById('matches-tabs');
+  tabsEl.innerHTML = "";
+  const groups = new Map();
+  appState.matches.forEach((m, idx) => {
+    const gNum = parseInt(m.giornata, 10) || 1;
+    if (!groups.has(gNum)) groups.set(gNum, []);
+    groups.get(gNum).push({ m, idx });
+  });
+  const sortedG = Array.from(groups.keys()).sort((a, b) => a - b);
+  const currentMatch = getCurrentMatch();
+  const activeG = parseInt(currentMatch.giornata, 10) || 1;
+
+  const gGroup = document.createElement('div');
+  gGroup.className = 'nav-picker-group';
+  const gLabel = document.createElement('span');
+  gLabel.className = 'nav-picker-label';
+  gLabel.textContent = 'Giornata:';
+  const gSelect = document.createElement('select');
+  gSelect.className = 'nav-picker-select';
+  sortedG.forEach(gNum => {
+    const cnt = groups.get(gNum).length;
+    const opt = document.createElement('option');
+    opt.value = String(gNum);
+    opt.textContent = `Giornata ${gNum} (${cnt})`;
+    if (gNum === activeG) opt.selected = true;
+    gSelect.appendChild(opt);
+  });
+  gSelect.onchange = () => {
+    const chosenG = parseInt(gSelect.value, 10);
+    const list = groups.get(chosenG);
+    if (list && list.length > 0) switchMatch(list[0].idx);
+  };
+  gGroup.appendChild(gLabel);
+  gGroup.appendChild(gSelect);
+
+  const mGroup = document.createElement('div');
+  mGroup.className = 'nav-picker-group';
+  const mLabel = document.createElement('span');
+  mLabel.className = 'nav-picker-label';
+  mLabel.textContent = 'Match:';
+  const mSelect = document.createElement('select');
+  mSelect.className = 'nav-picker-select';
+  const activeList = groups.get(activeG) || [];
+  activeList.forEach(({ m, idx }) => {
+    const tA = (m.nameA || "Squadra 1").trim() || "Squadra 1";
+    const tB = (m.nameB || "Squadra 2").trim() || "Squadra 2";
+    const opt = document.createElement('option');
+    opt.value = String(idx);
+    opt.textContent = `${m.title}: ${tA} vs ${tB}`;
+    if (idx === appState.activeMatchIdx) opt.selected = true;
+    mSelect.appendChild(opt);
+  });
+  mSelect.onchange = () => {
+    switchMatch(parseInt(mSelect.value, 10));
+  };
+  mGroup.appendChild(mLabel);
+  mGroup.appendChild(mSelect);
+
+  tabsEl.appendChild(gGroup);
+  tabsEl.appendChild(mGroup);
+
+  if (appState.matches.length > 1) {
+    const delBtn = document.createElement('button');
+    delBtn.className = 'nav-delete-btn';
+    delBtn.title = 'Elimina partita corrente';
+    delBtn.textContent = '🗑 Elimina';
+    delBtn.onclick = () => removeMatch(appState.activeMatchIdx);
+    tabsEl.appendChild(delBtn);
+  }
+}
+
+function addNewMatch() {
+  persistState();
+  const currentG = parseInt(document.getElementById('giornata-input').value, 10) || 1;
+  const currentStep = parseFloat(document.getElementById('goal-step-input').value) || 6;
+  const nextNum = appState.matchCounter++;
+  appState.matches.push(createEmptyMatch(`Partita ${nextNum}`, currentG, currentStep));
+  appState.activeMatchIdx = appState.matches.length - 1;
+  syncFormFromCurrentMatch();
+  saveAndRecalc();
+}
+
+function switchMatch(idx) {
+  if (idx === appState.activeMatchIdx) return;
+  persistState();
+  appState.activeMatchIdx = idx;
+  syncFormFromCurrentMatch();
+  saveAndRecalc();
+}
+
+function removeMatch(idx) {
+  if (appState.matches.length <= 1) return;
+  appState.matches.splice(idx, 1);
+  if (appState.activeMatchIdx >= appState.matches.length) {
+    appState.activeMatchIdx = appState.matches.length - 1;
+  }
+  syncFormFromCurrentMatch();
+  saveAndRecalc();
+}
+
+function getBonusArray(team) {
+  const m = getCurrentMatch();
+  return team === 'a' ? m.bonusItemsA : m.bonusItemsB;
+}
+
+function getBenchSlots(team) {
+  const m = getCurrentMatch();
+  return team === 'a' ? m.benchSlotsA : m.benchSlotsB;
+}
+
+function addBenchPlayer(team) {
+  const m = getCurrentMatch();
+  const roleSelect = document.getElementById(`add-bench-role-${team}`);
+  const role = roleSelect.value || "C";
+  const slots = getBenchSlots(team);
+  const nextNum = team === 'a' ? m.benchCounterA++ : m.benchCounterB++;
+  const slotId = `b_${nextNum}_${Date.now().toString(36)}`;
+  slots.push({ id: slotId, role });
+  renderBench(team);
+  saveAndRecalc();
+}
+
+function removeBenchPlayer(team, slotId) {
+  const m = getCurrentMatch();
+  const slots = getBenchSlots(team);
+  const idx = slots.findIndex(s => s.id === slotId);
+  if (idx !== -1) {
+    slots.splice(idx, 1);
+    delete m.slots[`${team}-BENCH-${slotId}`];
+    renderBench(team);
+    saveAndRecalc();
+  }
+}
+
+function addBonusItem(team) {
+  const ptsEl = document.getElementById(`bonus-pts-${team}`);
+  const reasonEl = document.getElementById(`bonus-reason-${team}`);
+  const pts = parseFloat(ptsEl.value);
+  if (isNaN(pts) || pts === 0) {
+    ptsEl.focus();
+    return;
+  }
+  const reason = reasonEl.value.trim() || "Bonus extra";
+  getBonusArray(team).push({ pts, reason });
+  ptsEl.value = "";
+  reasonEl.value = "";
+  renderBonusList(team);
+  saveAndRecalc();
+}
+
+function quickAddBonus(team, pts, reason) {
+  getBonusArray(team).push({ pts, reason });
+  renderBonusList(team);
+  saveAndRecalc();
+}
+
+function removeBonusItem(team, idx) {
+  getBonusArray(team).splice(idx, 1);
+  renderBonusList(team);
+  saveAndRecalc();
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function renderBonusList(team) {
+  const container = document.getElementById(`bonus-list-${team}`);
+  const arr = getBonusArray(team);
+  container.innerHTML = "";
+  arr.forEach((item, idx) => {
+    const tag = document.createElement('span');
+    tag.className = 'bonus-tag' + (item.pts < 0 ? ' neg' : '');
+    const sign = item.pts > 0 ? '+' : '';
+    tag.innerHTML = `<strong>${sign}${item.pts}</strong> <span>${escapeHtml(item.reason)}</span> <button onclick="removeBonusItem('${team}', ${idx})" title="Rimuovi">&times;</button>`;
+    container.appendChild(tag);
+  });
+}
+
+function resolveClub(val) {
+  if (!val) return "—";
+  const trimmed = val.trim();
+  if (CLUB_LOOKUP[trimmed.toLowerCase()]) return CLUB_LOOKUP[trimmed.toLowerCase()];
+  const match = trimmed.match(/\(([^)]+)\)/);
+  return match ? match[1] : "—";
+}
+
+function getBenchBonusDelta(slotData) {
+  if (!slotData) return null;
+  const vNum = parseFloat(slotData.v);
+  const fvNum = parseFloat(slotData.fv);
+  if (isNaN(vNum) || isNaN(fvNum)) return null;
+  return +(fvNum - vNum).toFixed(2);
+}
+
+function createCardElement(team, role, slotKeyPart, isBench = false, subPlan = null) {
+  const m = getCurrentMatch();
+  const key = isBench ? `${team}-BENCH-${slotKeyPart}` : `${team}-${role}-${slotKeyPart}`;
+  if (!m.slots[key]) m.slots[key] = { player: "", v: "", fv: "" };
+  const data = m.slots[key];
+
+  let extraCardCls = "";
+  let subBannerHtml = "";
+  if (!isBench && subPlan) {
+    const sub = subPlan.subInByStarterKey[key];
+    if (sub) {
+      extraCardCls = " starter-sv";
+      const subName = (sub.benchData && sub.benchData.player && sub.benchData.player.trim()) || "Panchina";
+      subBannerHtml = `<div class="sub-status-row sub-status-out"><span>SV · Esce</span><span>↳ ${escapeHtml(subName)}</span></div>`;
+    }
+  } else if (isBench && subPlan) {
+    const replacedStarter = subPlan.starterReplacedByBenchId[slotKeyPart];
+    if (replacedStarter) {
+      extraCardCls = " sub-in-active";
+      const outName = (replacedStarter.data && replacedStarter.data.player && replacedStarter.data.player.trim()) || `Titolare ${role}`;
+      subBannerHtml = `<div class="sub-status-row sub-status-in"><span>IN CAMPO</span><span>per ${escapeHtml(outName)}</span></div>`;
+    }
+  }
+
+  const card = document.createElement('div');
+  card.className = `player-card team-${team}${extraCardCls}`;
+
+  const clubText = resolveClub(data.player);
+  const placeholderText = isBench ? `Cerca ${role} panca...` : `Cerca ${role}...`;
+
+  let benchBadgeHtml = "";
+  if (isBench) {
+    const delta = getBenchBonusDelta(data);
+    if (delta !== null && delta !== 0) {
+      const sign = delta > 0 ? "+" : "";
+      benchBadgeHtml = `<span class="bonus-pill" id="bdelta-${key}">${sign}${delta}</span>`;
+    } else {
+      benchBadgeHtml = `<span class="bonus-pill" id="bdelta-${key}" style="display:none;"></span>`;
+    }
+  }
+
+  const removeBtnHtml = isBench
+    ? `<button class="remove-slot-btn" onclick="removeBenchPlayer('${team}', '${slotKeyPart}')" title="Rimuovi riserva">&times;</button>`
+    : "";
+
+  card.innerHTML = `
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="role-badge role-${role}">${role}</span>
+        <span class="club-tag" id="club-${key}">${clubText}</span>
+      </div>
+      <div class="card-header-right">
+        ${benchBadgeHtml}
+        ${removeBtnHtml}
+      </div>
+    </div>
+    <div class="player-picker-wrap">
+      <input type="text"
+             class="player-input"
+             autocomplete="off"
+             placeholder="${placeholderText}"
+             data-key="${key}">
+      <div class="player-filter-menu"></div>
+    </div>
+    ${subBannerHtml}
+    <div class="votes-grid">
+      <div class="vote-field">
+        <label>Voto</label>
+        <input type="number" step="0.5" min="0" max="15" class="vote-input v-in" placeholder="-" value="${data.v}" data-key="${key}">
+      </div>
+      <div class="vote-field">
+        <label>Fantavoto</label>
+        <input type="number" step="0.5" min="0" max="30" class="vote-input fv fv-in" placeholder="-" value="${data.fv}" data-key="${key}">
+      </div>
+    </div>
+  `;
+
+  const pInput = card.querySelector('.player-input');
+  const vInput = card.querySelector('.v-in');
+  const fvInput = card.querySelector('.fv-in');
+  const clubSpan = card.querySelector(`#club-${key}`);
+
+  const updateBenchPill = () => {
+    if (!isBench) return;
+    const pill = card.querySelector(`#bdelta-${key}`);
+    if (!pill) return;
+    const delta = getBenchBonusDelta(m.slots[key]);
+    if (delta !== null && delta !== 0) {
+      const sign = delta > 0 ? "+" : "";
+      pill.textContent = `${sign}${delta}`;
+      pill.style.display = "inline-block";
+    } else {
+      pill.style.display = "none";
+    }
+  };
+
+  pInput.value = data.player || "";
+  const menuEl = card.querySelector('.player-filter-menu');
+  let activeMenuIdx = -1;
+  let currentMatches = [];
+
+  const getFilteredPlayers = (query) => {
+    const q = (query || "").trim().toLowerCase();
+    const rolePool = PLAYERS
+      .filter(p => p.r === role)
+      .sort((a, b) => a.n.localeCompare(b.n));
+    if (!q) return rolePool;
+
+    const startsWithMatches = [];
+    const containsMatches = [];
+
+    rolePool.forEach(p => {
+      const nLow = (p.n || "").toLowerCase();
+      const sLow = (p.s || "").toLowerCase();
+      const fullLow = `${nLow} (${sLow})`;
+      if (nLow.startsWith(q) || fullLow.startsWith(q)) {
+        startsWithMatches.push(p);
+      } else if (nLow.includes(q) || sLow.includes(q) || fullLow.includes(q)) {
+        containsMatches.push(p);
+      }
+    });
+
+    return [...startsWithMatches, ...containsMatches];
+  };
+
+  const selectPlayerOption = (p) => {
+    const label = `${p.n} (${p.s})`;
+    pInput.value = label;
+    m.slots[key].player = label;
+    clubSpan.textContent = p.s;
+    menuEl.classList.remove('open');
+    activeMenuIdx = -1;
+    saveAndRecalc();
+  };
+
+  const renderFilterMenu = () => {
+    currentMatches = getFilteredPlayers(pInput.value);
+    activeMenuIdx = currentMatches.length > 0 ? 0 : -1;
+    menuEl.innerHTML = "";
+
+    if (!currentMatches.length) {
+      const empty = document.createElement('div');
+      empty.className = 'player-filter-empty';
+      empty.textContent = 'Nessun giocatore trovato';
+      menuEl.appendChild(empty);
+      menuEl.classList.add('open');
+      return;
+    }
+
+    currentMatches.forEach((p, idx) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'player-filter-item' + (idx === activeMenuIdx ? ' active' : '');
+      item.innerHTML = `<span class="player-filter-name">${escapeHtml(p.n)}</span><span class="player-filter-club">${escapeHtml(p.s)}</span>`;
+      item.addEventListener('mousedown', (ev) => {
+        ev.preventDefault();
+        selectPlayerOption(p);
+      });
+      menuEl.appendChild(item);
+    });
+
+    menuEl.classList.add('open');
+  };
+
+  pInput.addEventListener('focus', () => {
+    renderFilterMenu();
+  });
+
+  pInput.addEventListener('input', (e) => {
+    m.slots[key].player = e.target.value;
+    clubSpan.textContent = resolveClub(e.target.value);
+    renderFilterMenu();
+    persistState();
+  });
+
+  pInput.addEventListener('keydown', (e) => {
+    if (!menuEl.classList.contains('open')) {
+      if (e.key === 'ArrowDown') {
+        renderFilterMenu();
+        e.preventDefault();
+      }
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (currentMatches.length) {
+        activeMenuIdx = (activeMenuIdx + 1) % currentMatches.length;
+        updateMenuHighlight();
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (currentMatches.length) {
+        activeMenuIdx = (activeMenuIdx - 1 + currentMatches.length) % currentMatches.length;
+        updateMenuHighlight();
+      }
+    } else if (e.key === 'Enter') {
+      if (activeMenuIdx >= 0 && currentMatches[activeMenuIdx]) {
+        e.preventDefault();
+        selectPlayerOption(currentMatches[activeMenuIdx]);
+      }
+    } else if (e.key === 'Escape') {
+      menuEl.classList.remove('open');
+    }
+  });
+
+  function updateMenuHighlight() {
+    const items = menuEl.querySelectorAll('.player-filter-item');
+    items.forEach((el, i) => {
+      el.classList.toggle('active', i === activeMenuIdx);
+      if (i === activeMenuIdx) el.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  pInput.addEventListener('blur', () => {
+    setTimeout(() => {
+      menuEl.classList.remove('open');
+    }, 120);
+  });
+
+  vInput.addEventListener('input', (e) => {
+    m.slots[key].v = e.target.value;
+    updateBenchPill();
+    saveAndRecalc();
+  });
+
+  fvInput.addEventListener('input', (e) => {
+    m.slots[key].fv = e.target.value;
+    updateBenchPill();
+    saveAndRecalc();
+  });
+
+  return card;
+}
+
+function getCurrentSubPlan(team) {
+  const m = getCurrentMatch();
+  const modStr = document.getElementById(`mod-${team}`).value;
+  return computeSubstitutionPlan(m, team, modStr, getBenchSlots(team));
+}
+
+function renderPitch(team) {
+  const container = document.getElementById(`pitch-${team}`);
+  container.innerHTML = '';
+  const modStr = document.getElementById(`mod-${team}`).value;
+  const counts = MODULES[modStr];
+  const subPlan = getCurrentSubPlan(team);
+
+  const lines = team === 'a'
+    ? [ { role: 'P', count: 1 }, { role: 'D', count: counts.D }, { role: 'C', count: counts.C }, { role: 'A', count: counts.A } ]
+    : [ { role: 'A', count: counts.A }, { role: 'C', count: counts.C }, { role: 'D', count: counts.D }, { role: 'P', count: 1 } ];
+
+  lines.forEach(line => {
+    const col = document.createElement('div');
+    col.className = 'pitch-column';
+    for (let i = 0; i < line.count; i++) {
+      col.appendChild(createCardElement(team, line.role, i, false, subPlan));
+    }
+    container.appendChild(col);
+  });
+}
+
+function renderBench(team) {
+  const container = document.getElementById(`bench-${team}`);
+  container.innerHTML = '';
+  const slots = getBenchSlots(team);
+  const subPlan = getCurrentSubPlan(team);
+  slots.forEach(slot => {
+    container.appendChild(createCardElement(team, slot.role, slot.id, true, subPlan));
+  });
+}
+
+function changeModule(team) {
+  renderPitch(team);
+  saveAndRecalc();
+}
+
+function calcGoals(totalPts, stepPts) {
+  const minThreshold = 66.0;
+  if (totalPts < minThreshold) return 0;
+  const step = (!isNaN(stepPts) && stepPts > 0) ? stepPts : 6.0;
+  const excess = +(totalPts - minThreshold).toFixed(6);
+  if (excess < 0) return 0;
+  return 1 + Math.floor((excess + 1e-9) / step);
+}
+
+
+function isPlayerSV(slotData) {
+  if (!slotData) return true;
+  const vRaw = String(slotData.v ?? "").trim();
+  const fvRaw = String(slotData.fv ?? "").trim();
+  if (vRaw === "" && fvRaw === "") return true;
+  if (/^sv$/i.test(vRaw) || /^sv$/i.test(fvRaw)) return true;
+  const vNum = parseFloat(vRaw);
+  const fvNum = parseFloat(fvRaw);
+  if (isNaN(vNum) && isNaN(fvNum)) return true;
+  return false;
+}
+
+function computeSubstitutionPlan(matchObj, team, modValue, benchSlots) {
+  const counts = MODULES[modValue] || MODULES["4-3-3"];
+  const activeRoles = [
+    { role: 'P', count: 1 },
+    { role: 'D', count: counts.D },
+    { role: 'C', count: counts.C },
+    { role: 'A', count: counts.A }
+  ];
+
+  const starters = [];
+  activeRoles.forEach(r => {
+    for (let i = 0; i < r.count; i++) {
+      const slotKey = `${team}-${r.role}-${i}`;
+      const s = matchObj.slots[slotKey] || { player: "", v: "", fv: "" };
+      starters.push({
+        slotKey,
+        role: r.role,
+        idx: i,
+        data: s,
+        isSV: isPlayerSV(s)
+      });
+    }
+  });
+
+  const usedBenchIds = new Set();
+  const subInByStarterKey = {};
+  const starterReplacedByBenchId = {};
+
+  starters.forEach(st => {
+    if (!st.isSV) return;
+    const candidate = (benchSlots || []).find(bSlot => {
+      if (usedBenchIds.has(bSlot.id)) return false;
+      if (bSlot.role !== st.role) return false;
+      const bKey = `${team}-BENCH-${bSlot.id}`;
+      const bData = matchObj.slots[bKey];
+      return bData && !isPlayerSV(bData);
+    });
+    if (candidate) {
+      usedBenchIds.add(candidate.id);
+      const bKey = `${team}-BENCH-${candidate.id}`;
+      subInByStarterKey[st.slotKey] = {
+        benchSlot: candidate,
+        benchKey: bKey,
+        benchData: matchObj.slots[bKey] || { player: "", v: "", fv: "" },
+        outStarter: st
+      };
+      starterReplacedByBenchId[candidate.id] = st;
+    }
+  });
+
+  return {
+    starters,
+    usedBenchIds,
+    subInByStarterKey,
+    starterReplacedByBenchId
+  };
+}
+
+function calcMatchTeamStats(matchObj, team, modValue, goalStep) {
+  const benchSlots = team === 'a' ? (matchObj.benchSlotsA || []) : (matchObj.benchSlotsB || []);
+  const plan = computeSubstitutionPlan(matchObj, team, modValue, benchSlots);
+
+  let totV = 0;
+  let baseFV = 0;
+  let deployed = 0;
+
+  plan.starters.forEach(st => {
+    const sub = plan.subInByStarterKey[st.slotKey];
+    if (sub) {
+      const bData = sub.benchData;
+      if (bData && bData.player && bData.player.trim() !== "") deployed++;
+      const vNum = parseFloat(bData.v);
+      const fvNum = parseFloat(bData.fv);
+      if (!isNaN(vNum)) totV += vNum;
+      if (!isNaN(fvNum)) baseFV += fvNum;
+    } else {
+      const s = st.data;
+      if (s) {
+        if (s.player && s.player.trim() !== "") deployed++;
+        const vNum = parseFloat(s.v);
+        const fvNum = parseFloat(s.fv);
+        if (!isNaN(vNum)) totV += vNum;
+        if (!isNaN(fvNum)) baseFV += fvNum;
+      }
+    }
+  });
+
+  const bonusArr = team === 'a' ? (matchObj.bonusItemsA || []) : (matchObj.bonusItemsB || []);
+  const bonus = bonusArr.reduce((acc, item) => acc + (parseFloat(item.pts) || 0), 0);
+  const totFinal = baseFV + bonus;
+  const goals = calcGoals(totFinal, goalStep);
+
+  let benchUnusedTotal = 0;
+  const benchUnusedItems = [];
+  benchSlots.forEach((slot, idx) => {
+    if (plan.usedBenchIds.has(slot.id)) return;
+    const s = matchObj.slots[`${team}-BENCH-${slot.id}`];
+    if (!s) return;
+    const delta = getBenchBonusDelta(s);
+    if (delta !== null && delta !== 0) {
+      benchUnusedTotal = +(benchUnusedTotal + delta).toFixed(2);
+      const pName = s.player.trim() || `${slot.role} Panchina #${idx + 1}`;
+      benchUnusedItems.push({ name: pName, delta });
+    }
+  });
+
+  return { totV, baseFV, bonus, totFinal, goals, deployed, benchUnusedTotal, benchUnusedItems, subPlan: plan };
+}
+
+function calcTeamStats(team, goalStep) {
+  const m = getCurrentMatch();
+  const modStr = document.getElementById(`mod-${team}`).value;
+  return calcMatchTeamStats(m, team, modStr, goalStep);
+}
+
+function formatSigned(num) {
+  const sign = num > 0 ? "+" : "";
+  return sign + num.toFixed(2);
+}
+
+function updateBenchUnusedUI(team, stats) {
+  const badge = document.getElementById(`bench-unused-total-${team}`);
+  const listEl = document.getElementById(`bench-unused-list-${team}`);
+  badge.textContent = formatSigned(stats.benchUnusedTotal);
+
+  if (!stats.benchUnusedItems.length) {
+    listEl.className = "bench-unused-empty";
+    listEl.textContent = "Nessun bonus/malus nei giocatori in panchina";
+  } else {
+    listEl.className = "bench-unused-details";
+    listEl.innerHTML = stats.benchUnusedItems
+      .map(item => `<strong>${formatSigned(item.delta)}</strong> ${escapeHtml(item.name)}`)
+      .join(" · ");
+  }
+}
+
+function updateMatchTitleInline(matchIdx, newTitle) {
+  const clean = String(newTitle || "").trim() || `Partita ${matchIdx + 1}`;
+  appState.matches[matchIdx].title = clean;
+  if (matchIdx === appState.activeMatchIdx) {
+    document.getElementById('match-title-input').value = clean;
+  }
+  saveAndRecalc();
+}
+
+function updateMatchGoalStepInline(matchIdx, newStepVal) {
+  const parsed = parseFloat(newStepVal);
+  const cleanStep = (!isNaN(parsed) && parsed > 0) ? parsed : 6;
+  appState.matches[matchIdx].goalStep = cleanStep;
+  if (matchIdx === appState.activeMatchIdx) {
+    document.getElementById('goal-step-input').value = cleanStep;
+  }
+  saveAndRecalc();
+}
+
+function renderResultsBoard() {
+  const filterSel = document.getElementById('filter-giornata');
+  const prevFilter = filterSel.value || "ALL";
+  const goalStep = appState.goalStep || 6;
+
+  // Gather all giornate sorted numerically
+  const gSet = new Set();
+  appState.matches.forEach(m => gSet.add(parseInt(m.giornata, 10) || 1));
+  const sortedGiornate = Array.from(gSet).sort((a, b) => a - b);
+
+  filterSel.innerHTML = `<option value="ALL">Tutte le giornate (${appState.matches.length})</option>`;
+  sortedGiornate.forEach(g => {
+    const countInG = appState.matches.filter(m => (parseInt(m.giornata, 10) || 1) === g).length;
+    const opt = document.createElement('option');
+    opt.value = String(g);
+    opt.textContent = `Giornata ${g} (${countInG} ${countInG === 1 ? 'partita' : 'partite'})`;
+    filterSel.appendChild(opt);
+  });
+
+  if (prevFilter === "ALL" || sortedGiornate.map(String).includes(prevFilter)) {
+    filterSel.value = prevFilter;
+  } else {
+    filterSel.value = "ALL";
+  }
+
+  const selectedG = filterSel.value;
+  const targetGiornate = selectedG === "ALL" ? sortedGiornate : [parseInt(selectedG, 10)];
+
+  const container = document.getElementById('giornata-results-container');
+  container.innerHTML = "";
+
+  targetGiornate.forEach(g => {
+    const matchesInG = appState.matches
+      .map((m, idx) => ({ m, idx }))
+      .filter(item => (parseInt(item.m.giornata, 10) || 1) === g);
+
+    if (!matchesInG.length) return;
+
+    let totalGoalsInG = 0;
+    let totalPtsInG = 0;
+
+    const rowsHtml = matchesInG.map(({ m, idx }) => {
+      const nameA = (m.nameA || "Squadra 1").trim() || "Squadra 1";
+      const nameB = (m.nameB || "Squadra 2").trim() || "Squadra 2";
+      const mGoalStep = (!isNaN(parseFloat(m.goalStep)) && parseFloat(m.goalStep) > 0) ? parseFloat(m.goalStep) : goalStep;
+      const stA = calcMatchTeamStats(m, 'a', m.modA, mGoalStep);
+      const stB = calcMatchTeamStats(m, 'b', m.modB, mGoalStep);
+
+      totalGoalsInG += (stA.goals + stB.goals);
+      totalPtsInG += (stA.totFinal + stB.totFinal);
+
+      let outcomeText = "Pareggio";
+      if (stA.goals > stB.goals) outcomeText = `Vince ${nameA}`;
+      else if (stB.goals > stA.goals) outcomeText = `Vince ${nameB}`;
+
+      const isCurrent = idx === appState.activeMatchIdx;
+
+      return `
+        <tr class="${isCurrent ? 'active-row' : ''}">
+          <td><input type="text" class="match-title-in" style="width:135px;" value="${escapeHtml(m.title)}" onchange="updateMatchTitleInline(${idx}, this.value)"></td>
+          <td class="matchup-teams"><span class="team-a-txt">${escapeHtml(nameA)}</span> vs <span class="team-b-txt">${escapeHtml(nameB)}</span></td>
+          <td class="num"><span class="score-goals-pill">${stA.goals} - ${stB.goals}</span></td>
+          <td class="num pts-pair">${stA.totFinal.toFixed(2)} — ${stB.totFinal.toFixed(2)}</td>
+          <td class="num"><input type="number" step="0.5" min="0.5" class="goal-step-in" style="width:58px;padding:2px 4px;font-size:0.78rem;" value="${mGoalStep}" onchange="updateMatchGoalStepInline(${idx}, this.value)" title="Soglia goal per questo match"></td>
+          <td class="num"><span class="outcome-tag">${escapeHtml(outcomeText)}</span></td>
+          <td class="num"><button class="open-match-btn" onclick="switchMatch(${idx})">${isCurrent ? 'In modifica' : 'Apri'}</button></td>
+        </tr>
+      `;
+    }).join("");
+
+    const card = document.createElement('div');
+    card.className = 'giornata-card';
+    card.innerHTML = `
+      <div class="giornata-card-header">
+        <span>🗓️ Giornata ${g}</span>
+        <span>Goal totali: ${totalGoalsInG} · Punti totali giornata: ${totalPtsInG.toFixed(2)}</span>
+      </div>
+      <div class="results-table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Match</th>
+              <th>Sfida</th>
+              <th class="num">Goal Fatti</th>
+              <th class="num">Punti Totali</th>
+              <th class="num">Soglia</th>
+              <th class="num">Esito</th>
+              <th class="num">Azione</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function saveAndRecalc(skipGridRender = false) {
+  persistState();
+  renderMatchTabs();
+
+  const mCurr = getCurrentMatch();
+  const goalStep = (!isNaN(parseFloat(mCurr.goalStep)) && parseFloat(mCurr.goalStep) > 0) ? parseFloat(mCurr.goalStep) : 6;
+  const statsA = calcTeamStats('a', goalStep);
+  const statsB = calcTeamStats('b', goalStep);
+  if (!skipGridRender) {
+    renderPitch('a');
+    renderBench('a');
+    renderPitch('b');
+    renderBench('b');
+  }
+
+  document.getElementById('bonus-sum-a').textContent = `Tot. Extra: ${formatSigned(statsA.bonus)}`;
+  document.getElementById('goals-a').textContent = statsA.goals;
+  document.getElementById('tot-fv-a').textContent = statsA.totFinal.toFixed(2);
+  document.getElementById('base-fv-a').textContent = statsA.baseFV.toFixed(2);
+  document.getElementById('tot-v-a').textContent = statsA.totV.toFixed(2);
+  document.getElementById('cnt-a').textContent = `${statsA.deployed}/11`;
+  updateBenchUnusedUI('a', statsA);
+
+  document.getElementById('bonus-sum-b').textContent = `Tot. Extra: ${formatSigned(statsB.bonus)}`;
+  document.getElementById('goals-b').textContent = statsB.goals;
+  document.getElementById('tot-fv-b').textContent = statsB.totFinal.toFixed(2);
+  document.getElementById('base-fv-b').textContent = statsB.baseFV.toFixed(2);
+  document.getElementById('tot-v-b').textContent = statsB.totV.toFixed(2);
+  document.getElementById('cnt-b').textContent = `${statsB.deployed}/11`;
+  updateBenchUnusedUI('b', statsB);
+
+  document.getElementById('goals-scoreline').textContent = `${statsA.goals} - ${statsB.goals}`;
+
+  const nameA = document.getElementById('name-a').value.trim() || "Squadra 1";
+  const nameB = document.getElementById('name-b').value.trim() || "Squadra 2";
+  const vTitle = document.getElementById('verdict-title');
+  const vSub = document.getElementById('verdict-sub');
+
+  const hasAnyActivity =
+    statsA.totFinal !== 0 || statsB.totFinal !== 0 ||
+    statsA.totV !== 0 || statsB.totV !== 0 ||
+    statsA.benchUnusedTotal !== 0 || statsB.benchUnusedTotal !== 0;
+
+  if (!hasAnyActivity) {
+    vTitle.textContent = "Inserisci i voti in campo";
+    vTitle.style.color = "#f0f4f8";
+    vSub.textContent = `Sotto 66.00 = 0 goal · +1 goal ogni ${goalStep} pt da 66`;
+  } else if (statsA.goals > statsB.goals) {
+    vTitle.textContent = `⚽ Vince ${nameA} (${statsA.goals}-${statsB.goals})`;
+    vTitle.style.color = "#60a5fa";
+    vSub.textContent = `Punti: ${statsA.totFinal.toFixed(2)} vs ${statsB.totFinal.toFixed(2)} · Fascia: +1 ogni ${goalStep} pt da 66`;
+  } else if (statsB.goals > statsA.goals) {
+    vTitle.textContent = `⚽ Vince ${nameB} (${statsA.goals}-${statsB.goals})`;
+    vTitle.style.color = "#f87171";
+    vSub.textContent = `Punti: ${statsB.totFinal.toFixed(2)} vs ${statsA.totFinal.toFixed(2)} · Fascia: +1 ogni ${goalStep} pt da 66`;
+  } else {
+    vTitle.textContent = `⚖️ Pareggio ${statsA.goals}-${statsB.goals}`;
+    vTitle.style.color = "#fde047";
+    vSub.textContent = `Punti: ${statsA.totFinal.toFixed(2)} vs ${statsB.totFinal.toFixed(2)} · Fascia: +1 ogni ${goalStep} pt da 66`;
+  }
+
+  renderResultsBoard();
+}
+
+function resetVotesOnly() {
+  const m = getCurrentMatch();
+  Object.keys(m.slots).forEach(k => {
+    m.slots[k].v = "";
+    m.slots[k].fv = "";
+  });
+  m.bonusItemsA = [];
+  m.bonusItemsB = [];
+  renderBonusList('a');
+  renderBonusList('b');
+  renderPitch('a');
+  renderPitch('b');
+  renderBench('a');
+  renderBench('b');
+  saveAndRecalc();
+}
+
+function resetAll() {
+  const m = getCurrentMatch();
+  const currentTitle = m.title;
+  const currentG = parseInt(m.giornata, 10) || 1;
+  const currentStep = (!isNaN(parseFloat(m.goalStep)) && parseFloat(m.goalStep) > 0) ? parseFloat(m.goalStep) : 6;
+  appState.matches[appState.activeMatchIdx] = createEmptyMatch(currentTitle, currentG, currentStep);
+  syncFormFromCurrentMatch();
+  saveAndRecalc();
+}
+
+function exportBackupJson() {
+  persistState();
+  const payload = {
+    version: "fanta_confronto_26_27_v8",
+    exportedAt: new Date().toISOString(),
+    data: appState
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const dateTag = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `fantacalcio_backup_${dateTag}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function importBackupJson(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const raw = JSON.parse(e.target.result);
+      const parsed = raw && raw.data && Array.isArray(raw.data.matches) ? raw.data : raw;
+      if (!parsed || !Array.isArray(parsed.matches) || parsed.matches.length === 0) {
+        alert("File JSON non valido o nessuna partita trovata.");
+        return;
+      }
+      const fallbackStep = (!isNaN(parseFloat(parsed.goalStep)) && parseFloat(parsed.goalStep) > 0) ? parseFloat(parsed.goalStep) : 6;
+      appState.matches = parsed.matches.map((m, idx) => ({
+        ...createEmptyMatch(`Partita ${idx + 1}`, 1, fallbackStep),
+        ...m,
+        giornata: parseInt(m.giornata, 10) || 1,
+        goalStep: (!isNaN(parseFloat(m.goalStep)) && parseFloat(m.goalStep) > 0) ? parseFloat(m.goalStep) : fallbackStep,
+        bonusItemsA: Array.isArray(m.bonusItemsA) ? m.bonusItemsA : [],
+        bonusItemsB: Array.isArray(m.bonusItemsB) ? m.bonusItemsB : [],
+        benchSlotsA: Array.isArray(m.benchSlotsA) && m.benchSlotsA.length ? m.benchSlotsA : makeDefaultBenchSlots(),
+        benchSlotsB: Array.isArray(m.benchSlotsB) && m.benchSlotsB.length ? m.benchSlotsB : makeDefaultBenchSlots(),
+        slots: m.slots && typeof m.slots === 'object' ? m.slots : {}
+      }));
+      appState.activeMatchIdx = Math.min(parsed.activeMatchIdx || 0, appState.matches.length - 1);
+      appState.matchCounter = parsed.matchCounter || (appState.matches.length + 1);
+      const parsedStep = parseFloat(parsed.goalStep);
+      appState.goalStep = (!isNaN(parsedStep) && parsedStep > 0) ? parsedStep : 6;
+      syncFormFromCurrentMatch();
+      saveAndRecalc();
+      alert(`Importate ${appState.matches.length} partite correttamente!`);
+    } catch (err) {
+      alert("Errore nella lettura del file JSON.");
+    } finally {
+      event.target.value = "";
+    }
+  };
+  reader.readAsText(file);
+}
+
+initDatalists();
+loadState();
+syncFormFromCurrentMatch();
+saveAndRecalc();
+</script>
+</body>
+</html>
